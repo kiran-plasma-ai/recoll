@@ -28,6 +28,7 @@ SOURCES += \
 ../common/firstmatchline.cpp \
 ../common/firstmatchline.h \
 ../common/kosplitter.cpp \
+../common/jasplitter.cpp \
 ../common/cstr.cpp \
 ../common/plaintorich.cpp \
 ../common/rclconfig.cpp \
@@ -87,6 +88,7 @@ SOURCES += \
 ../rcldb/searchdatatox.cpp \
 ../rcldb/searchdataxml.cpp \
 ../rcldb/stemdb.cpp \
+../rcldb/stemmap.cpp \
 ../rcldb/stoplist.cpp \
 ../rcldb/synfamily.cpp \
 ../unac/unac.cpp \

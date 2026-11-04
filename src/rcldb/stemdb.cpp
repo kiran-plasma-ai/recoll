@@ -19,22 +19,17 @@
  * Management of the auxiliary databases listing stems and their expansion terms
  */
 
-#include "autoconfig.h"
-
-#include "safeunistd.h"
+#include "stemdb.h"
 
 #include <algorithm>
-#include <map>
-#include <iostream>
 #include <string>
+
 using namespace std;
 
 #include <xapian.h>
 
-#include "stemdb.h"
 #include "log.h"
 #include "smallut.h"
-#include "synfamily.h"
 #include "unacpp.h"
 #include "rclconfig.h"
 
@@ -53,6 +48,17 @@ bool StemDb::stemExpand(const std::string& langs, const std::string& _term, vect
     // this would be inefficient when there are several stemming languages
     string term;
     unacmaybefold(_term, term, UNACOP_FOLD);
+
+    // Japanese is not in the list of possibly configured stemming languages, which come out of the
+    // Xapian stemmers. We could make an effort to detect the use of mecab/fugashi, but if we're not
+    // processing japanese, the 2 next line do practically nothing, so it's probably not worth the
+    // trouble.
+    // The feature can still be disabled through a configuration variable (using a global because
+    // we have no easy rclconfig access here).
+    if (o_japanese_stemming) {
+        XapSynFamMember expander(getdb(), synFamCJK, "japanese");
+        (void)expander.synExpand(term, result);
+    }
 
     for (const auto& lang : llangs) {
         SynTermTransStem stemmer(lang);
