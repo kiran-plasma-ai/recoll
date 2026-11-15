@@ -20,6 +20,15 @@
 #include <string>
 
 #include <errno.h>
+#include <stdint.h>
+#include <stdlib.h>
+
+#include <string>
+#include <map>
+#include <vector>
+using std::string;
+using std::map;
+using std::vector;
 
 #include "smallut.h"
 #include "rclconfig.h"
@@ -29,9 +38,10 @@
 #include "rcldoc.h"
 #include "execmd.h"
 #include "conftree.h"
-using std::string;
-using std::map;
-using std::vector;
+#ifdef ENABLE_MOOBFS
+#include "moobfsxattrs.h"
+#endif // ENABLE_MOOBFS
+
 
 #ifdef __APPLE__
 #include "transcode.h"
@@ -145,6 +155,12 @@ void reapXAttrs(const RclConfig* cfg, const string& path,  map<string, string>& 
             value = decode_finder_metadata(path, xkey, value);
         }
 #endif // __APPLE__
+
+#ifdef ENABLE_MOOBFS
+        if (beginswith(xkey, "moob.")) {
+            value = decode_moob_value(path, xkey, value);
+        }
+#endif // ENABLE_MOOBFS
 
         if (value.empty())
             continue;

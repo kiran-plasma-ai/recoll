@@ -109,12 +109,14 @@ if get_option('ext4-birthtime')
 # Enable the statx use in pathut.cpp. Only needed for the lib.
     defineslist += '-DENABLE_STATX'
 endif
+if get_option('moobfs')
+   defineslist += '-DENABLE_MOOBFS'
+endif
 
 add_project_arguments(
     defineslist,
     language: 'cpp',
 )
-
 
 recoll_conf = configuration_data()
 recoll_conf.set_quoted('PACKAGE_VERSION', meson.project_version())
@@ -386,6 +388,9 @@ librecoll_sources = [
     'utils/zlibut.cpp',
 ]
 
+if get_option('moobfs')
+    librecoll_sources += 'internfile/moobfsxattrs.cpp'
+endif
 if host_machine.system() == 'darwin'
     librecoll_sources += 'internfile/finderxattr.cpp'
 endif
