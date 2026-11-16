@@ -11,7 +11,7 @@
   <meta name="generator" content=
   "DocBook XSL Stylesheets Vsnapshot">
   <meta name="description" content=
-  "Permission is granted to copy, distribute and/or modify this document under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the license can be found at the following location: GNU web site. This document introduces full text search notions and describes the installation and use of the Recoll application. This version describes Recoll 1.45.0.">
+  "Permission is granted to copy, distribute and/or modify this document under the terms of the GNU Free Documentation License, Version 1.3 or any later version published by the Free Software Foundation; with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts. A copy of the license can be found at the following location: GNU web site. This document introduces full text search notions and describes the installation and use of the Recoll application. This version describes Recoll 1.46.0.">
 </head>
 <body bgcolor="white" text="black" link="#0000FF" vlink="#840084"
 alink="#0000FF">
@@ -54,7 +54,7 @@ alink="#0000FF">
             and describes the installation and use of the
             <span class="application">Recoll</span> application.
             This version describes <span class=
-            "application">Recoll</span> 1.45.0.</p>
+            "application">Recoll</span> 1.46.0.</p>
           </div>
         </div>
       </div>
@@ -95,9 +95,11 @@ alink="#0000FF">
                 <dt><span class="sect2">2.1.3. <a href=
                 "#id1339">Document types</a></span></dt>
                 <dt><span class="sect2">2.1.4. <a href=
-                "#id1340">Indexing failures</a></span></dt>
+                "#id1340">Language support</a></span></dt>
                 <dt><span class="sect2">2.1.5. <a href=
-                "#id1341">Recovery</a></span></dt>
+                "#id1341">Indexing failures</a></span></dt>
+                <dt><span class="sect2">2.1.6. <a href=
+                "#id1342">Recovery</a></span></dt>
               </dl>
             </dd>
             <dt><span class="sect1">2.2. <a href=
@@ -130,12 +132,12 @@ alink="#0000FF">
                 <dd>
                   <dl>
                     <dt><span class="sect3"><a href=
-                    "#id1342">Creating and using an additional
+                    "#id1343">Creating and using an additional
                     index: <span class=
                     "application">Unix</span>-like systems
                     example</a></span></dt>
                     <dt><span class="sect3"><a href=
-                    "#id1343">Creating an alternate index:
+                    "#id1344">Creating an alternate index:
                     <span class="application">Windows</span>
                     example</a></span></dt>
                   </dl>
@@ -228,9 +230,9 @@ alink="#0000FF">
                 documents</a></span></dt>
                 <dd>
                   <dl>
-                    <dt><span class="sect3"><a href="#id1344">OCR
-                    for PDF documents</a></span></dt>
                     <dt><span class="sect3"><a href="#id1345">OCR
+                    for PDF documents</a></span></dt>
+                    <dt><span class="sect3"><a href="#id1346">OCR
                     for image documents</a></span></dt>
                   </dl>
                 </dd>
@@ -471,7 +473,7 @@ alink="#0000FF">
                     <dt><span class="sect3"><a href=
                     "#RCL.PROGRAM.PYTHONAPI.UPDATE.EXTINDEXER">Recoll
                     external indexers</a></span></dt>
-                    <dt><span class="sect3"><a href="#id1346">The
+                    <dt><span class="sect3"><a href="#id1347">The
                     Python indexing API</a></span></dt>
                     <dt><span class="sect3"><a href=
                     "#RCL.PROGRAM.PYTHONAPI.UPDATE.CONFIGURATION">External
@@ -587,7 +589,7 @@ alink="#0000FF">
           </dl>
         </dd>
         <dt><span class="part">I. <a href=
-        "#id1355">Appendices</a></span></dt>
+        "#id1356">Appendices</a></span></dt>
         <dd>
           <dl>
             <dt><span class="appendix">A. <a href=
@@ -599,32 +601,32 @@ alink="#0000FF">
             <dd>
               <dl>
                 <dt><span class="sect1">B.1. <a href=
-                "#id1347">Words and spans</a></span></dt>
+                "#id1348">Words and spans</a></span></dt>
                 <dt><span class="sect1">B.2. <a href=
-                "#id1351">Special ASCII characters during
+                "#id1352">Special ASCII characters during
                 indexing</a></span></dt>
                 <dd>
                   <dl>
                     <dt><span class="sect2">B.2.1. <a href=
-                    "#id1348">Characters with hard-coded
+                    "#id1349">Characters with hard-coded
                     processing</a></span></dt>
                     <dt><span class="sect2">B.2.2. <a href=
-                    "#id1349">Characters generally treated as white
+                    "#id1350">Characters generally treated as white
                     space</a></span></dt>
                     <dt><span class="sect2">B.2.3. <a href=
-                    "#id1350">Backslash</a></span></dt>
+                    "#id1351">Backslash</a></span></dt>
                   </dl>
                 </dd>
                 <dt><span class="sect1">B.3. <a href=
-                "#id1354">Special ASCII characters at search
+                "#id1355">Special ASCII characters at search
                 time</a></span></dt>
                 <dd>
                   <dl>
                     <dt><span class="sect2">B.3.1. <a href=
-                    "#id1352">Query language special
+                    "#id1353">Query language special
                     characters</a></span></dt>
                     <dt><span class="sect2">B.3.2. <a href=
-                    "#id1353">Wild card characters</a></span></dt>
+                    "#id1354">Wild card characters</a></span></dt>
                   </dl>
                 </dd>
               </dl>
@@ -665,7 +667,7 @@ alink="#0000FF">
     <div class="list-of-tables">
       <p><b>List of Tables</b></p>
       <dl>
-        <dt>3.1. <a href="#id1356">Keyboard shortcuts</a></dt>
+        <dt>3.1. <a href="#id1357">Keyboard shortcuts</a></dt>
       </dl>
     </div>
     <div class="chapter">
@@ -680,7 +682,7 @@ alink="#0000FF">
       <p>This document introduces full text search notions and
       describes the installation and use of the <span class=
       "application">Recoll</span> application. It is updated for
-      <span class="application">Recoll</span> 1.45.0.</p>
+      <span class="application">Recoll</span> 1.46.0.</p>
       <div class="note" style=
       "margin-left: 0.5in; margin-right: 0.5in;">
         <h3 class="title"><span class="application">Recoll</span>
@@ -1125,8 +1127,8 @@ alink="#0000FF">
             <div class="titlepage">
               <div>
                 <div>
-                  <h4 class="title"><a name="id1577" id=
-                  "id1577"></a>Choosing an indexing mode</h4>
+                  <h4 class="title"><a name="id1578" id=
+                  "id1578"></a>Choosing an indexing mode</h4>
                 </div>
               </div>
             </div>
@@ -1321,7 +1323,73 @@ indexedmimetypes = application/pdf</pre>
             <div>
               <div>
                 <h3 class="title"><a name="id1340" id=
-                "id1340"></a>2.1.4.&nbsp;Indexing failures</h3>
+                "id1340"></a>2.1.4.&nbsp;Language support</h3>
+              </div>
+            </div>
+          </div>
+          <p>The processing of European (and a few other) languages
+          by <span class="application">Recoll</span> is fairly
+          generic. A simplified description is that text is divided
+          into terms along white space and punctuation characters
+          (with some variations). There are three areas where
+          language-specific processing will occur:</p>
+          <div class="itemizedlist">
+            <ul class="itemizedlist" style=
+            "list-style-type: disc;">
+              <li class="listitem">Stemming: as described above,
+              the expansion of search terms to variations around
+              their roots is grammatical and specific to each
+              language. <span class="application">Recoll</span>
+              uses the <span class="application">Xapian</span>
+              Snowball stemmers, which currently support 29
+              languages.</li>
+              <li class="listitem">Diacritics handling: languages
+              differ a lot as to how search should be sensitive to
+              diacritics. For example, accents almost never matter
+              in French, but ring and diaeresis create separate
+              letters in Swedish. The processing of diacritics by
+              Recoll can be adjusted through a configuration
+              variable.</li>
+              <li class="listitem">Spelling approximation.
+              <span class="application">Recoll</span> uses the
+              <span class="application">aspell</span> speller to
+              try and guess when a typing error may be the source
+              of a search failure. The language must be properly
+              configured for this to work well.</li>
+            </ul>
+          </div>
+          <p>By default, <span class="application">Recoll</span>
+          processes Chinese, Korean and Japanese by arbitrarily
+          splitting the text into small character sequences
+          (n-grams), and indexing these. This works reasonably
+          well, but produces a big index and some search
+          aberrations. For these three languages, it is also
+          possible to configure a dictionary-based "intelligent"
+          word splitter. Follow the links for more detailed
+          descriptions of support for <a class="ulink" href=
+          "https://www.recoll.org/pages/recoll-chinese.html"
+          target="_top">Chinese</a>, <a class="ulink" href=
+          "https://www.recoll.org/pages/recoll-japanese.html"
+          target="_top">Japanese</a> (1.46), and <a class="ulink"
+          href="https://www.recoll.org/pages/recoll-korean.html"
+          target="_top">Korean</a>. See also the <code class=
+          "literal">chinesetagger</code>, <code class=
+          "literal">japanesetagger</code> and <code class=
+          "literal">hangultagger</code> configuration variables, in
+          the <a class="link" href="#RCL.CONFIG.RECOLLCONF.TERMS"
+          title=
+          "5.3.2.&nbsp;Parameters affecting how we generate terms and organize the index">
+          configuration section</a> and the appendix about using a
+          Python <a class="link" href="#RCL.APPDX.VIRTUALENV"
+          title="Appendix&nbsp;A.&nbsp;Setting up a Python virtual environment for the Recoll scripts">
+          virtual environment</a>.</p>
+        </div>
+        <div class="sect2">
+          <div class="titlepage">
+            <div>
+              <div>
+                <h3 class="title"><a name="id1341" id=
+                "id1341"></a>2.1.5.&nbsp;Indexing failures</h3>
               </div>
             </div>
           </div>
@@ -1350,8 +1418,8 @@ indexedmimetypes = application/pdf</pre>
           <div class="titlepage">
             <div>
               <div>
-                <h3 class="title"><a name="id1341" id=
-                "id1341"></a>2.1.5.&nbsp;Recovery</h3>
+                <h3 class="title"><a name="id1342" id=
+                "id1342"></a>2.1.6.&nbsp;Recovery</h3>
               </div>
             </div>
           </div>
@@ -1803,8 +1871,8 @@ indexedmimetypes = application/pdf</pre>
             <div class="titlepage">
               <div>
                 <div>
-                  <h4 class="title"><a name="id1342" id=
-                  "id1342"></a>Creating and using an additional
+                  <h4 class="title"><a name="id1343" id=
+                  "id1343"></a>Creating and using an additional
                   index: <span class="application">Unix</span>-like
                   systems example</h4>
                 </div>
@@ -1868,8 +1936,8 @@ indexedmimetypes = application/pdf</pre>
             <div class="titlepage">
               <div>
                 <div>
-                  <h4 class="title"><a name="id1343" id=
-                  "id1343"></a>Creating an alternate index:
+                  <h4 class="title"><a name="id1344" id=
+                  "id1344"></a>Creating an alternate index:
                   <span class="application">Windows</span>
                   example</h4>
                 </div>
@@ -3112,8 +3180,8 @@ class MetaFixer(object):
             <div class="titlepage">
               <div>
                 <div>
-                  <h4 class="title"><a name="id1344" id=
-                  "id1344"></a>OCR for PDF documents</h4>
+                  <h4 class="title"><a name="id1345" id=
+                  "id1345"></a>OCR for PDF documents</h4>
                 </div>
               </div>
             </div>
@@ -3157,8 +3225,8 @@ tesseractlang = eng</pre>
             <div class="titlepage">
               <div>
                 <div>
-                  <h4 class="title"><a name="id1345" id=
-                  "id1345"></a>OCR for image documents</h4>
+                  <h4 class="title"><a name="id1346" id=
+                  "id1346"></a>OCR for image documents</h4>
                 </div>
               </div>
             </div>
@@ -5084,7 +5152,7 @@ MimeType=*/*</pre>
           <span class="guilabel">Shortcut</span> column, and type
           the desired sequence.</p>
           <div class="table">
-            <a name="id1356" id="id1356"></a>
+            <a name="id1357" id="id1357"></a>
             <p class="title"><b>Table&nbsp;3.1.&nbsp;Keyboard
             shortcuts</b></p>
             <div class="table-contents">
@@ -9339,8 +9407,8 @@ for i in range(nres):
             <div class="titlepage">
               <div>
                 <div>
-                  <h4 class="title"><a name="id1346" id=
-                  "id1346"></a>The Python indexing API</h4>
+                  <h4 class="title"><a name="id1347" id=
+                  "id1347"></a>The Python indexing API</h4>
                 </div>
               </div>
             </div>
@@ -9819,8 +9887,8 @@ db.purge()</pre>
           <div class="titlepage">
             <div>
               <div>
-                <h3 class="title"><a name="id5237" id=
-                "id5237"></a>GUI settings</h3>
+                <h3 class="title"><a name="id5259" id=
+                "id5259"></a>GUI settings</h3>
               </div>
             </div>
           </div>
@@ -9836,8 +9904,8 @@ db.purge()</pre>
           <div class="titlepage">
             <div>
               <div>
-                <h3 class="title"><a name="id5244" id=
-                "id5244"></a>Index configuration parameters</h3>
+                <h3 class="title"><a name="id5266" id=
+                "id5266"></a>Index configuration parameters</h3>
               </div>
             </div>
           </div>
@@ -10679,6 +10747,16 @@ defaultcharset = utf-8</pre>
                 extracting meaningful terms from Chinese text,
                 instead of the generic n-gram term generator. See
                 https://www.recoll.org/pages/recoll-chinese.html
+                for instructions.</p>
+              </dd>
+              <dt><a name="RCL.CONFIG.RECOLLCONF.JAPANESETAGGER"
+              id="RCL.CONFIG.RECOLLCONF.JAPANESETAGGER"></a><span class="term"><code class="varname">japanesetagger</code></span></dt>
+              <dd>
+                <p>External tokenizer for Japanese. This allows
+                using MeCab, a language specific processor, for
+                extracting terms from Japanese text, instead of the
+                generic n-gram term generator. See
+                https://www.recoll.org/pages/recoll-japanese.html
                 for instructions.</p>
               </dd>
               <dt><a name=
@@ -12789,8 +12867,8 @@ application/x-blobapp = internal text/plain</pre>
       <div class="titlepage">
         <div>
           <div>
-            <h1 class="title"><a name="id1355" id=
-            "id1355"></a>Part&nbsp;I.&nbsp;Appendices</h1>
+            <h1 class="title"><a name="id1356" id=
+            "id1356"></a>Part&nbsp;I.&nbsp;Appendices</h1>
           </div>
         </div>
       </div>
@@ -12880,11 +12958,12 @@ sudo apt install libunrar5t64
 pip3 install unrar</pre>
         <p><b>Chinese language support:&nbsp;</b></p>
         <pre class="programlisting">pip3 install jieba</pre>
-        <p><b>Korean language support:&nbsp;</b>This is broken at
-        the moment, the python-mecab-ko installation fails, I need
-        to look into it.</p>
+        <p><b>Japanese language support:&nbsp;</b></p>
         <pre class=
-        "programlisting">pip3 install python-mecab-ko</pre>
+        "programlisting">pip3 install fugashi unidic-lite</pre>
+        <p><b>Korean language support:&nbsp;</b></p>
+        <pre class="programlisting">sudo apt install libmecab-dev
+pip3 install python-mecab-ko</pre>
         <p><b>Korean HWP office files:&nbsp;</b></p>
         <pre class="programlisting">pip3 install six pyhwp</pre>
         <p><b>kar files:&nbsp;</b></p>
@@ -12927,7 +13006,7 @@ ln -s /usr/lib/python3/dist-packages/gi</pre>
             <div>
               <div>
                 <h2 class="title" style="clear: both"><a name=
-                "id1347" id="id1347"></a>B.1.&nbsp;Words and
+                "id1348" id="id1348"></a>B.1.&nbsp;Words and
                 spans</h2>
               </div>
             </div>
@@ -12974,7 +13053,7 @@ ln -s /usr/lib/python3/dist-packages/gi</pre>
             <div>
               <div>
                 <h2 class="title" style="clear: both"><a name=
-                "id1351" id="id1351"></a>B.2.&nbsp;Special ASCII
+                "id1352" id="id1352"></a>B.2.&nbsp;Special ASCII
                 characters during indexing</h2>
               </div>
             </div>
@@ -12983,8 +13062,8 @@ ln -s /usr/lib/python3/dist-packages/gi</pre>
             <div class="titlepage">
               <div>
                 <div>
-                  <h3 class="title"><a name="id1348" id=
-                  "id1348"></a>B.2.1.&nbsp;Characters with
+                  <h3 class="title"><a name="id1349" id=
+                  "id1349"></a>B.2.1.&nbsp;Characters with
                   hard-coded processing</h3>
                 </div>
               </div>
@@ -13008,8 +13087,8 @@ ln -s /usr/lib/python3/dist-packages/gi</pre>
             <div class="titlepage">
               <div>
                 <div>
-                  <h3 class="title"><a name="id1349" id=
-                  "id1349"></a>B.2.2.&nbsp;Characters generally
+                  <h3 class="title"><a name="id1350" id=
+                  "id1350"></a>B.2.2.&nbsp;Characters generally
                   treated as white space</h3>
                 </div>
               </div>
@@ -13033,8 +13112,8 @@ ln -s /usr/lib/python3/dist-packages/gi</pre>
             <div class="titlepage">
               <div>
                 <div>
-                  <h3 class="title"><a name="id1350" id=
-                  "id1350"></a>B.2.3.&nbsp;Backslash</h3>
+                  <h3 class="title"><a name="id1351" id=
+                  "id1351"></a>B.2.3.&nbsp;Backslash</h3>
                 </div>
               </div>
             </div>
@@ -13052,7 +13131,7 @@ ln -s /usr/lib/python3/dist-packages/gi</pre>
             <div>
               <div>
                 <h2 class="title" style="clear: both"><a name=
-                "id1354" id="id1354"></a>B.3.&nbsp;Special ASCII
+                "id1355" id="id1355"></a>B.3.&nbsp;Special ASCII
                 characters at search time</h2>
               </div>
             </div>
@@ -13064,8 +13143,8 @@ ln -s /usr/lib/python3/dist-packages/gi</pre>
             <div class="titlepage">
               <div>
                 <div>
-                  <h3 class="title"><a name="id1352" id=
-                  "id1352"></a>B.3.1.&nbsp;Query language special
+                  <h3 class="title"><a name="id1353" id=
+                  "id1353"></a>B.3.1.&nbsp;Query language special
                   characters</h3>
                 </div>
               </div>
@@ -13087,8 +13166,8 @@ ln -s /usr/lib/python3/dist-packages/gi</pre>
             <div class="titlepage">
               <div>
                 <div>
-                  <h3 class="title"><a name="id1353" id=
-                  "id1353"></a>B.3.2.&nbsp;Wild card
+                  <h3 class="title"><a name="id1354" id=
+                  "id1354"></a>B.3.2.&nbsp;Wild card
                   characters</h3>
                 </div>
               </div>

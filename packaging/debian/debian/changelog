@@ -1,12 +1,28 @@
+recoll (1.46.0-1~ppaPPAVERS~SERIES1) SERIES; urgency=low
+
+  * Add option to use the MeCab text analyser for Japanese.
+  * GUI: fix preview sometimes not using the original document because of
+    missing UDI in Doc object.
+  * Windows: fix soffice execution (optionally needed for big
+    spreadsheets).
+  * Windows: fix magic.mgc missing from distribution.
+  * Windows: update Python extension supported Python versions.
+  * MacOS bundle: do copy the .qm files. The GUI messages were only
+    available in English.
+  * MacOS: portable installs.
+  
+ -- Jean-Francois Dockes <jf@dockes.org>  Mon, 16 Nov 2026 14:20:00 +0100
+
 recoll (1.45.0-1~ppaPPAVERS~SERIES1) SERIES; urgency=low
 
-  * Portable Recoll. Have a Recoll installation with its configuration and data on a removable volume
-    and use it elsewhere without needing a local installation. See the
+  * Portable Recoll. Have a Recoll installation with its configuration and
+    data on a removable volume and use it elsewhere without needing a local
+    installation. See the
     link:https://recoll.org/usermanual/webhelp/docs/RCL.CONFIG.PORTABLE.html[manual].
-  * New entry in the result list context menu to make a copy even if the result is a regular file
-    system file.
-  * New pyvirtualenv configuration parameter to specify a virtual environment for all Recoll Python
-    commands.
+  * New entry in the result list context menu to make a copy even if the
+    result is a regular file system file.
+  * New pyvirtualenv configuration parameter to specify a virtual
+    environment for all Recoll Python commands.
   * Fix issue resulting in temporary file creation failing with long paths.
   * Misc small fixes, see the git log.
   

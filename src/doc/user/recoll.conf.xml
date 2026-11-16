@@ -329,6 +329,12 @@ See https://www.recoll.org/pages/recoll-korean.html for instructions.
 meaningful terms from Chinese text, instead of the generic n-gram term generator.
 See https://www.recoll.org/pages/recoll-chinese.html for instructions.
 </para></listitem></varlistentry>
+<varlistentry id="RCL.CONFIG.RECOLLCONF.JAPANESETAGGER">
+<term><varname>japanesetagger</varname></term>
+<listitem><para>External tokenizer for Japanese. This allows using MeCab, a language specific processor, for extracting terms from Japanese
+text, instead of the generic n-gram term generator.
+See https://www.recoll.org/pages/recoll-japanese.html for instructions.
+</para></listitem></varlistentry>
 <varlistentry id="RCL.CONFIG.RECOLLCONF.INDEXSTEMMINGLANGUAGES">
 <term><varname>indexstemminglanguages</varname></term>
 <listitem><para>Languages for which to create stemming expansion

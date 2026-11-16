@@ -27,6 +27,7 @@
   <url type="donation">https://www.lesbonscomptes.com/donations</url>
   <url type="vcs-browser">https://framagit.org/medoc92/recoll</url>
   <releases>
+    <release version="1.46.0" date="2026-11-16"/>
     <release version="1.45.0" date="2026-10-22"/>
     <release version="1.44.2" date="2026-08-31"/>
     <release version="1.44.1" date="2026-07-22"/>

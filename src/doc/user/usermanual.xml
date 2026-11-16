@@ -5,7 +5,7 @@
 <!ENTITY RCLWEB "<ulink url='https://www.recoll.org/'>https://www.recoll.org/</ulink>">
 <!ENTITY FAQS "https://www.recoll.org/faqsandhowtos/">
 <!ENTITY RCLAPPS "<ulink url='https://www.recoll.org/pages/features.html#doctypes'>https://www.recoll.org/pages/features.html</ulink>">
-<!ENTITY RCLVERSION "1.45.0">
+<!ENTITY RCLVERSION "1.46.0">
 <!ENTITY XAP "<application>Xapian</application>">
 <!ENTITY WIN "<application>Windows</application>">
 <!ENTITY LIN "<application>Unix</application>-like systems">
@@ -474,6 +474,42 @@ indexedmimetypes = application/pdf</programlisting>
 
       </sect2>
 
+      <sect2>
+        <title>Language support</title>
+
+        <para>The processing of European (and a few other) languages by &RCL; is fairly generic. A
+        simplified description is that text is divided into terms along white space and punctuation
+        characters (with some variations). There are three areas where language-specific processing
+        will occur:
+        <itemizedlist>
+          <listitem>Stemming: as described above, the expansion of search terms to variations around
+          their roots is grammatical and specific to each language. &RCL; uses the &XAP; Snowball
+          stemmers, which currently support 29 languages.</listitem>
+          <listitem>Diacritics handling: languages differ a lot as to how search should be sensitive
+          to diacritics. For example, accents almost never matter in French, but ring and diaeresis
+          create separate letters in Swedish. The processing of diacritics by Recoll can be
+          adjusted through a configuration variable.</listitem>
+          <listitem>Spelling approximation. &RCL; uses the <application>aspell</application>
+          speller to try and guess when a typing error may be the source of a search failure. The
+          language must be properly configured for this to work well.</listitem>
+        </itemizedlist>
+        </para>
+        
+        <para>By default, &RCL; processes Chinese, Korean and Japanese by arbitrarily splitting the
+        text into small character sequences (n-grams), and indexing these. This works reasonably
+        well, but produces a big index and some search aberrations. For these three languages, it is
+        also possible to configure a dictionary-based "intelligent" word splitter. Follow the links
+        for more detailed descriptions of support for <link
+        xl:href="https://www.recoll.org/pages/recoll-chinese.html">Chinese</link>, <link
+        xl:href="https://www.recoll.org/pages/recoll-japanese.html">Japanese</link> (1.46), and
+        <link xl:href="https://www.recoll.org/pages/recoll-korean.html">Korean</link>. See also the
+        <literal>chinesetagger</literal>, <literal>japanesetagger</literal> and
+        <literal>hangultagger</literal> configuration variables, in the <link
+        linkend="RCL.CONFIG.RECOLLCONF.TERMS">configuration section</link> and the appendix about
+        using a Python <link linkend="RCL.APPDX.VIRTUALENV">virtual environment</link>.</para>
+
+      </sect2>
+      
       <sect2>
         <title>Indexing failures</title>
 
@@ -7208,9 +7244,13 @@ pip3 install unrar</programlisting>
       <programlisting>pip3 install jieba</programlisting>
       </para></formalpara> 
 
-      <formalpara><title>Korean language support:</title><para>This is broken at the moment, the
-      python-mecab-ko installation fails, I need to look into it.
-      <programlisting>pip3 install python-mecab-ko</programlisting>
+      <formalpara><title>Japanese language support:</title><para>
+      <programlisting>pip3 install fugashi unidic-lite</programlisting>
+      </para></formalpara> 
+
+      <formalpara><title>Korean language support:</title><para>
+      <programlisting>sudo apt install libmecab-dev
+pip3 install python-mecab-ko</programlisting>
       </para></formalpara> 
 
       <formalpara><title>Korean HWP office files:</title><para>
