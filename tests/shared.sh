@@ -22,7 +22,7 @@ iswindows()
 RECOLL_TESTDATA_BASE=/home/dockes/projets/fulltext/testrecoll
 
 # Current test data location for this run
-RECOLL_TESTDATA=${RECOLL_TESTDATA:-/home/dockes/projets/fulltext/testrecoll}
+test -n "$RECOLL_TESTDATA" || fatal RECOLL_TESTDATA is not set
 RECOLL_TESTDATA=`echo $RECOLL_TESTDATA | sed -e 's!/$!!'`
 TESTLOC_CHANGED=`expr "$RECOLL_TESTDATA" '!=' "$RECOLL_TESTDATA_BASE"`
 #echo TESTLOC_CHANGED $TESTLOC_CHANGED

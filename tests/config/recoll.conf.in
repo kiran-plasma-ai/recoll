@@ -22,6 +22,8 @@ detectxattronly = 1
 
 topdirs = @RECOLL_TESTDATA@
 
+pyvirtualenv = @RECOLL_VENV@
+
 #thrQSizes = -1 -1 -1
 idxflushmbs=200
 #thrTmpDbCnt = 4

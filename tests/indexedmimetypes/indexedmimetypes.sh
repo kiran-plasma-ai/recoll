@@ -15,6 +15,7 @@ topdirs = $tstdata/html $tstdata/txt
 logfilename=$logfilename
 loglevel = 6
 noaspell = 1
+pyvirtualenv = ${RECOLL_VENV}
 EOF
 }
 ###########

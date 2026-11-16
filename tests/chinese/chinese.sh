@@ -17,6 +17,7 @@ toptmp=${TMPDIR:-/tmp}/recolltsttmp
 cat > $RECOLL_CONFDIR/recoll.conf <<EOF
 loglevel = 6
 logfilename = ${toptmp}/logchinese
+pyvirtualenv = ${RECOLL_VENV}
 
 topdirs = $tstdata/cjk/chinese-samples.html
 chinesetagger = Jieba

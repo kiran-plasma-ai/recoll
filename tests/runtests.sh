@@ -110,9 +110,11 @@ if test ! -f shared.sh ; then
     fatal must be run in the top test directory
 fi
 
-# We now want RECOLL_TESTDATA to be set always. No more relying on the default path
+# We require RECOLL_TESTDATA and TMPDIR to be set
 test -n "$RECOLL_TESTDATA" || fatal RECOLL_TESTDATA is not set
 test -n "$TMPDIR" || fatal TMPDIR is not set
+test -n "$RECOLL_VENV" || fatal RECOLL_VENV is not set
+
 
 if iswindows; then
     test -n "$SOFFICECMD" || fatal SOFFICECMD is not set
@@ -200,6 +202,7 @@ export RECOLL_TESTCACHEDIR=$toptmp
 
 sed -e "s,@RECOLL_TESTS@,$RECOLL_TESTS,g" \
     -e "s,@RECOLL_TESTDATA@,$RECOLL_TESTDATA,g" \
+    -e "s,@RECOLL_VENV@,$RECOLL_VENV,g" \
     -e "s,@TMPDIR@,$TMPDIR,g" \
     -e "s,@SOFFICECMD@,$SOFFICECMD,g" \
     -e "s,@RECOLL_TESTCACHEDIR@,$RECOLL_TESTCACHEDIR,g" \

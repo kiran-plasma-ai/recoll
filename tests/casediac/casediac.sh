@@ -22,6 +22,8 @@ logfilename = ${toptmp}/logcasediac
 daemloglevel = 6
 daemlogfilename = ${toptmp}/rclmoncasediac
 
+pyvirtualenv = ${RECOLL_VENV}
+
 indexStripChars = 0
 
 topdirs = $tstdata/casediac
