@@ -646,14 +646,15 @@ bool Db::Native::dbDataToRclDoc(Xapian::docid docid, Xapian::Document& xdoc,
     }
     doc.meta[Doc::keyurl] = doc.url;
     doc.meta[Doc::keymt] = doc.dmtime.empty() ? doc.fmtime : doc.dmtime;
-    if (fetchtext) {
-        std::string &udi = doc.meta[Doc::keyudi];
-        if (udi.empty()) {
-            xdocToUdi(xdoc, udi);
-        }
-        if (!udi.empty()) {
-            getRawText(udi, docid, doc.text);
-        }
+    std::string &udi = doc.meta[Doc::keyudi];
+    if (udi.empty()) {
+        // Always fetch the UDI, because it is needed by, e.g. the web fetcher for extracting the
+        // document for, e.g. previewing.
+        xdocToUdi(xdoc, udi);
+    }
+    if (fetchtext && !udi.empty()) {
+        doc.meta[Doc::keyudi] = udi;
+        getRawText(udi, docid, doc.text);
     }
     return true;
 }
