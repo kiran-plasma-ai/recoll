@@ -59,6 +59,7 @@ using namespace std;
 #include "circache.h"
 #include "idxdiags.h"
 #include "conftree.h"
+#include "wmain.h"
 
 // Command line options
 static int     op_flags;
@@ -383,8 +384,6 @@ static bool checktopdirs(RclConfig *config, vector<string>& nonexist)
 }
 
 
-string thisprog;
-
 static const char usage [] =
 "\n"
 "recollindex [-h] \n"
@@ -539,37 +538,6 @@ static void flushIdxReasons()
 }
 
 
-// Facilitate using wmain() on Windows and main() on Posix by converting from wchar_t or char argv
-// to a vector<string> and a parallel vector<const char*> with conversion to utf-8 on Windows.
-// With more recent versions of mingw, we could use -municode to enable wmain.
-// Another workaround is to use main, then call GetCommandLineW and CommandLineToArgvW,
-// to then call wmain(). If ever we need to build with mingw again.
-#if defined(_WIN32) && defined(_MSC_VER)
-#define USE_WMAIN 1
-#endif
-
-/* Helper: char * to std::string with null conversion */
-inline std::string wchartoutf8(const char *in, int=0)
-{
-    return in;
-}
-
-/* Make it easy to use wmain() on Windows and main() on Linux: templated function to convert
- * argv to utf8 std::string */
-template <class Char>
-static std::vector<const char*> argstovector(int argc, Char **argv, std::vector<std::string>&storage)
-{
-    std::vector<const char *> args(argc+1);
-    storage.resize(argc);
-    for (int i = 0; i < argc; i++) {
-        storage[i] = wchartoutf8(argv[i]);
-        args[i] = storage[i].c_str();
-    }
-    args[argc] = nullptr;
-    pathut_setargv0(storage[0].c_str());
-    thisprog = path_absolute(storage[0]);
-    return args;
-}
 
 
 // Working directory before we change: it's simpler to change early

@@ -380,6 +380,9 @@ int recollq(RclConfig **cfp, int argc, char **argv)
         qs += std::string(argv[optind++]) + " ";
     }
 
+#ifndef _WIN32
+    // On Windows, either our caller took care to get the wide command line arguments
+    // and convert to utf-8 or we're cooked anyway. No use trying to use the defcharset.
     {
         std::string uq;
         std::string charset = rclconfig->getDefCharset(true);
@@ -393,6 +396,7 @@ int recollq(RclConfig **cfp, int argc, char **argv)
         }
         qs = uq;
     }
+#endif
 
     std::shared_ptr<Rcl::SearchData> sd;
 

@@ -20,6 +20,10 @@
 #include <list>
 #include <memory>
 
+#ifdef _WIN32
+#include <windows.h>
+#endif
+
 #include <QApplication>
 #ifdef QAPPLICATION_CLASS
 // QAPPLICATION_CLASS is defined by singleapplication.pri
@@ -178,10 +182,6 @@ static void recollCleanup()
 }
 
 #ifdef QAPPLICATION_CLASS
-#ifdef Q_OS_WINDOWS
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-#endif
 
 void raiseWidget(QWidget* widget) {
 #ifdef Q_OS_WINDOWS
@@ -280,13 +280,33 @@ int main(int argc, char **argv)
     pathut_setargv0(argv[0]);
     
     // if we are named recollq or option "-t" is present at all, we
-    // don't do the GUI thing and pass the whole to recollq for
-    // command line / pipe usage.
+    // don't do the GUI thing and pass the whole to recollq for command line / pipe usage.
+    // We would like to do the wmain.h thing, but if we declared wmain, we'd have to reconstruct
+    // a real char** argv because we pass it to qt. So just do what is needed for calling recollq.
+#ifdef _WIN32
+    int nargc;
+    wchar_t** argvW = CommandLineToArgvW(GetCommandLineW(), &nargc);
+    if (!argvW) {
+        std::cerr << "Failed to parse command line." << std::endl;
+        return 1;
+    }
+    std::vector<std::string> storage;
+    storage.resize(nargc);
+    std::vector<char *> nargv(nargc+1);
+    for (int i = 0; i < nargc; i++) {
+        storage[i] = wchartoutf8(argvW[i]);
+        nargv[i] = (char*)storage[i].c_str();
+    }
+    nargv[nargc] = nullptr;
+#else
+    char **nargv = argv;
+#endif //_WIN32
+
     if (path_getsimple(argv[0]) == "recollq")
-        exit(recollq(&theconfig, argc, argv));
+        exit(recollq(&theconfig, nargc, &nargv[0]));
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "-t")) {
-            exit(recollq(&theconfig, argc, argv));
+            exit(recollq(&theconfig, nargc, &nargv[0]));
         }
     }
 

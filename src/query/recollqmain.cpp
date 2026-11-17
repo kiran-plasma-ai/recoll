@@ -21,12 +21,19 @@
 
 #include "recollq.h"
 #include "pathut.h"
+#include "wmain.h"
 
 class RclConfig;
 static RclConfig *rclconfig;
 
-int main(int argc, char **argv)
+#if USE_WMAIN
+int wmain(int argc, wchar_t *argv[])
+#else
+int main(int argc, char *argv[])
+#endif
 {
-    pathut_setargv0(argv[0]);
-    return(recollq(&rclconfig, argc, argv));
+    // Only actually useful on Windows: convert wargs to utf-8 chars
+    std::vector<std::string> astore;
+    std::vector<const char*> args = argstovector(argc, argv, astore);
+    return(recollq(&rclconfig, argc, (char**)(&args[0])));
 }
