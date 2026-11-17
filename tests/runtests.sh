@@ -113,7 +113,6 @@ fi
 # We require RECOLL_TESTDATA and TMPDIR to be set
 test -n "$RECOLL_TESTDATA" || fatal RECOLL_TESTDATA is not set
 test -n "$TMPDIR" || fatal TMPDIR is not set
-test -n "$RECOLL_VENV" || fatal RECOLL_VENV is not set
 
 
 if iswindows; then
@@ -149,6 +148,7 @@ if iswindows; then
               djvu dvi Maildir Maildir1 man empty nonumbers pdf-annots \
               pdf-ocr pdfattach postscript purple pythonapi scribus xattr xml tibetan"
 else
+    test -n "$RECOLL_VENV" || fatal RECOLL_VENV is not set
     checkcmds recollq pxattr xadump soffice || exit 1
     SOFFICECMD=`which soffice`
     if test x$noindex = x ; then
