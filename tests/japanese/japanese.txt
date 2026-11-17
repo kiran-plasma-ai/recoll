@@ -1,0 +1,3 @@
+Recoll query: Query(10 * (メイン PHRASE 2 メニュー))
+1 results
+text/html	[file:///home/dockes/projets/fulltext/testrecoll/japanese/我々の時代のための平和 - Wikipedia.html]	[我々の時代のための平和 - Wikipedia]	298670	bytes	

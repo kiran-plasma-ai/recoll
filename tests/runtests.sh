@@ -130,7 +130,7 @@ if iswindows; then
     # See https://docs.python.org/3/library/sys_path_init.html#pth-files
     # export PYTHONPATH=D:/pytestvenv/Lib/site-packages
 
-    # casediac, cjk koi8r tibetan hwp: need utf8 on the command line
+    # casediac, cjk koi8r tibetan hwp japanese korean chinese: need utf8 on the command line
     # chinese: see pythonpath above, found no easy way to import an external Jieba
     # compressed: weird unix stuff
     # pyupdate: TBD
@@ -143,10 +143,10 @@ if iswindows; then
     # pythonapi: would need a lot of porting. Design windows-specific one?
     # xml: several files are also compressed or have bad suffixes
     # pdf-ocr: would need work to set up ocr config
-    excluded="non-auto casediac cjk chinese koi8r conftree compressed pyupdate info ipynb \
-              kar kword lyx \
+    excluded="non-auto casediac cjk chinese japanese korean tibetan koi8r \
+              conftree compressed pyupdate info ipynb kar kword lyx \
               djvu dvi Maildir Maildir1 man empty nonumbers pdf-annots \
-              pdf-ocr pdfattach postscript purple pythonapi scribus xattr xml tibetan"
+              pdf-ocr pdfattach postscript purple pythonapi scribus xattr xml"
 else
     test -n "$RECOLL_VENV" || fatal RECOLL_VENV is not set
     checkcmds recollq pxattr xadump soffice || exit 1
