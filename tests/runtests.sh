@@ -130,7 +130,7 @@ if iswindows; then
     # See https://docs.python.org/3/library/sys_path_init.html#pth-files
     # export PYTHONPATH=D:/pytestvenv/Lib/site-packages
 
-    # casediac, cjk koi8r tibetan: need utf8 on the command line
+    # casediac, cjk koi8r tibetan hwp: need utf8 on the command line
     # chinese: see pythonpath above, found no easy way to import an external Jieba
     # compressed: weird unix stuff
     # pyupdate: TBD
