@@ -28,7 +28,7 @@ indexStripChars = 0
 
 topdirs = $tstdata/casediac
 indexstemminglanguages = french
-
+noaspell = 1
 EOF
 
 recollindex -z
@@ -58,7 +58,8 @@ recollq -S url -s french Majusculesxx
 # Case sensitive, term does not exist
 recollq -S url -s french '"Majusculesxx"C'
 
-)  2>&1 | egrep -v '^Recoll query: ' > $mystdout
+)  2>&1 | egrep -v '^Recoll query: ' | sed -e "s/'//g" > $mystdout
+# The sed thing above is because a difference in set -x printing on msys2 and linux
 
 checkresult
 

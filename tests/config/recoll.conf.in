@@ -64,6 +64,7 @@ pdfattach = 1
 ocrprogs = tesseract
 pdfocr = 1
 pdfocrlang = eng
+@TESSERACTCMD@
 
 [@RECOLL_TESTDATA@/utf8]
 defaultcharset = utf-8

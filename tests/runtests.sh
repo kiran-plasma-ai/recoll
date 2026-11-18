@@ -114,6 +114,7 @@ fi
 test -n "$RECOLL_TESTDATA" || fatal RECOLL_TESTDATA is not set
 test -n "$TMPDIR" || fatal TMPDIR is not set
 
+TESSERACTCMD=""
 
 if iswindows; then
     test -n "$SOFFICECMD" || fatal SOFFICECMD is not set
@@ -122,6 +123,7 @@ if iswindows; then
         checkcmds recollindex || exit 1
     fi
     export MSYS2_ARG_CONV_EXCL='*'
+    TESSERACTCMD="tesseractcmd = c:/Program Files/Tesseract-OCR/tesseract.exe"
 
     # Note: the embedded interpreter does not support PYTHONPATH
     # https://bugs.python.org/issue28245
@@ -130,8 +132,6 @@ if iswindows; then
     # See https://docs.python.org/3/library/sys_path_init.html#pth-files
     # export PYTHONPATH=D:/pytestvenv/Lib/site-packages
 
-    # casediac hwp japanese korean chinese: tbd
-    # chinese: see pythonpath above, found no easy way to import an external Jieba
     # compressed: weird unix stuff
     # pyupdate: TBD
     # info kar kword lyx djvu dvi Maildir Maildir1 man purple scribus xattr:
@@ -142,11 +142,9 @@ if iswindows; then
     # postscript: needs ghostscript
     # pythonapi: would need a lot of porting. Design windows-specific one?
     # xml: several files are also compressed or have bad suffixes
-    # pdf-ocr: would need work to set up ocr config
-    excluded="non-auto chinese japanese korean hwp casediac \
-              conftree compressed pyupdate info ipynb kar kword lyx \
+    excluded="non-auto compressed pyupdate info ipynb kar kword lyx \
               djvu dvi Maildir Maildir1 man empty nonumbers pdf-annots \
-              pdf-ocr pdfattach postscript purple pythonapi scribus xattr xml"
+              pdfattach postscript purple pythonapi scribus xattr xml"
 else
     test -n "$RECOLL_VENV" || fatal RECOLL_VENV is not set
     checkcmds recollq pxattr xadump soffice || exit 1
@@ -202,6 +200,7 @@ export RECOLL_TESTCACHEDIR=$toptmp
 
 sed -e "s,@RECOLL_TESTS@,$RECOLL_TESTS,g" \
     -e "s,@RECOLL_TESTDATA@,$RECOLL_TESTDATA,g" \
+    -e "s,@TESSERACTCMD@,$TESSERACTCMD," \
     -e "s,@RECOLL_VENV@,$RECOLL_VENV,g" \
     -e "s,@TMPDIR@,$TMPDIR,g" \
     -e "s,@SOFFICECMD@,$SOFFICECMD,g" \
