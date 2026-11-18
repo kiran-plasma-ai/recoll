@@ -31,6 +31,8 @@ common/cstr.cpp
 common/cstr.h
 common/firstmatchline.cpp
 common/firstmatchline.h
+common/jasplitter.cpp
+common/jasplitter.h
 common/kosplitter.cpp
 common/kosplitter.h
 common/plaintorich.cpp
@@ -91,6 +93,7 @@ filters/conftree.py
 filters/fb2.xsl
 filters/gnumeric.xsl
 filters/injectcommon.sh
+filters/jasplitter.py
 filters/kosplitter.py
 filters/msodump.zip
 filters/okular-note.xsl
@@ -256,6 +259,8 @@ internfile/mh_xslt.cpp
 internfile/mh_xslt.h
 internfile/mimehandler.cpp
 internfile/mimehandler.h
+internfile/moobfsxattrs.cpp
+internfile/moobfsxattrs.h
 internfile/myhtmlparse.cpp
 internfile/myhtmlparse.h
 internfile/txtdcode.cpp
@@ -622,6 +627,8 @@ rcldb/searchdatatox.cpp
 rcldb/searchdataxml.cpp
 rcldb/stemdb.cpp
 rcldb/stemdb.h
+rcldb/stemmap.cpp
+rcldb/stemmap.h
 rcldb/stoplist.cpp
 rcldb/stoplist.h
 rcldb/synfamily.cpp
@@ -743,6 +750,7 @@ utils/utf8iter.cpp
 utils/utf8iter.h
 utils/wipedir.cpp
 utils/wipedir.h
+utils/wmain.h
 utils/workqueue.h
 utils/x11mon.cpp
 utils/x11mon.h
