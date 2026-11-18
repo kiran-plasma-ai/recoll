@@ -300,6 +300,7 @@ int main(int argc, char **argv)
     nargv[nargc] = nullptr;
 #else
     char **nargv = argv;
+    int nargc = argc;
 #endif //_WIN32
 
     if (path_getsimple(argv[0]) == "recollq")
