@@ -143,6 +143,8 @@ template void trimmeta<unordered_map<string, string>>(unordered_map<string, stri
 #ifdef _WIN32
 // On Windows, we use a subdirectory named "rcltmp" inside the windows
 // temp location to create the temporary files in.
+// Note that we don't try to support long paths as GetTempFileNameW() is documented
+// as not supporting them (max returned path: MAX_PATH).
 static const string& path_wingetrcltmpdir()
 {
     // Constant: only need to compute once
@@ -154,7 +156,7 @@ static const string& path_wingetrcltmpdir()
             LOGERR("path_wingetrcltmpdir: wchartoutf8 failed. Using c:/Temp\n");
             tdir = "C:/Temp";
         }
-        LOGDEB1("path_wingetrcltmpdir(): gettemppathw ret: " << tdir << "\n");
+        LOGDEB1("path_wingetrcltmpdir(): GetTempPathW ret: " << tdir << "\n");
         tdir = path_cat(tdir, "rcltmp");
         if (!path_exists(tdir)) {
             if (!path_makepath(tdir, 0700)) {
