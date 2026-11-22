@@ -38,22 +38,19 @@ using namespace std;
 void WinSchedToolW::init()
 {
     if (!theconfig) {
-        QMessageBox::warning(0, tr("Error"), 
-                             tr("Configuration not initialized"));
+        QMessageBox::warning(0, tr("Error"), tr("Configuration not initialized"));
         return;
     }
 
     connect(startPB, SIGNAL(clicked()), this, SLOT(startWinScheduler()));
 
-    // Use a short path on Windows if possible to avoid issues with
-    // accented characters
-    string confdir = path_shortpath(theconfig->getConfDir());
+    string confdir = theconfig->getConfDir();
     
     string recollindex = path_cat(path_thisexecdir(), "recollindex.exe");
-    LOGDEB("WinSchedTool: recollindex: " << recollindex << endl);
+    LOGDEB("WinSchedTool: recollindex: " << recollindex << '\n');
 
     string batchfile = path_cat(confdir, "winsched.bat");
-    LOGDEB("WinSchedTool: batch file " << batchfile << endl);
+    LOGDEB("WinSchedTool: batch file " << batchfile << '\n');
 
     if (!path_exists(batchfile)) {
         std::fstream fp;
@@ -61,8 +58,7 @@ void WinSchedToolW::init()
             fp << "\"" << recollindex << "\" -c \"" << confdir << "\"\n";
             fp.close();
         } else {
-            QMessageBox::warning(0, tr("Error"), 
-                                 tr("Could not create batch file"));
+            QMessageBox::warning(0, tr("Error"), tr("Could not create batch file"));
             return;
         }
     }
@@ -89,8 +85,7 @@ void WinSchedToolW::startWinScheduler()
         if (m_cmd->maybereap(&status)) {
             delete m_cmd;
         } else {
-            QMessageBox::warning(0, "Recoll", 
-                                 tr("Command already started"));
+            QMessageBox::warning(0, "Recoll", tr("Command already started"));
             return;
         }
     }

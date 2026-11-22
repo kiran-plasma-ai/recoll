@@ -143,15 +143,11 @@
 #   define S_IXOTH 0
 #endif
 
-/* Maximum length of file name */
+/* Maximum length of file name. Use MAX_PATH which is a little more (260 vs 255).
+ * This remains true even if long paths are enabled.
+ * No idea why this file uses a "PATH_MAX" define. Kept to avoid relatively gratuitous changes. */
 #if !defined(PATH_MAX)
 #   define PATH_MAX MAX_PATH
-#endif
-#if !defined(FILENAME_MAX)
-#   define FILENAME_MAX MAX_PATH
-#endif
-#if !defined(NAME_MAX)
-#   define NAME_MAX FILENAME_MAX
 #endif
 
 /* File type flags for d_type */
