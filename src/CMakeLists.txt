@@ -20,7 +20,7 @@ by defining the following options. (See GUI or code for defaults.)
 
 * ``RECOLL_ENABLE_X11MON`` (default: ``OFF``)
 * ``RECOLL_ENABLE_WEBENGINE`` (default: ``ON``)
-* ``RECOLL_ENABLE_LIBMAGIC`` (default: ``OFF``)
+* ``RECOLL_ENABLE_LIBMAGIC`` (default: ``ON``)
 * ``RECOLL_ENABLE_SYSTEMD`` (default: ``ON``, linux-only)
 * ``RECOLL_QT6_BUILD`` (default: ``OFF``)
 
@@ -122,7 +122,7 @@ option(RECOLL_ENABLE_X11MON
 option(RECOLL_ENABLE_WEBENGINE
     "Build with QtWebEngine (instead of QtWebKit)" ON)
 option(RECOLL_ENABLE_LIBMAGIC
-    "Enable libmagic (avoids 'file' command requirement)" OFF)
+    "Enable libmagic (avoids 'file' command requirement)" ON)
 option(RECOLL_QT6_BUILD "Build using Qt6" ON)
 option(RECOLL_ENABLE_SYSTEMD "Install systemd unit files (linux only)" ON)
 option(RECOLL_QTGUI "Build GUI" ON)
@@ -160,6 +160,8 @@ set(librecoll_SOURCES
     common/cjksplitter.h
     common/cnsplitter.cpp
     common/cnsplitter.h
+    common/jasplitter.cpp
+    common/jasplitter.h
     common/cstr.cpp
     common/cstr.h
     common/firstmatchline.cpp
@@ -282,6 +284,8 @@ set(librecoll_SOURCES
     rcldb/searchdataxml.cpp
     rcldb/stemdb.cpp
     rcldb/stemdb.h
+    rcldb/stemmap.cpp
+    rcldb/stemmap.h
     rcldb/stoplist.cpp
     rcldb/stoplist.h
     rcldb/synfamily.cpp

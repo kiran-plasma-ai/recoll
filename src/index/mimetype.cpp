@@ -35,6 +35,13 @@ static std::mutex magiclock;
 #include "pxattr.h"
 #include "rclutil.h"
 
+#ifndef FILE_PROG
+/* if ENABLE_LIBMAGIC is set, this is normally used only after a libmagic error (exceptional
+ * fallback). The default value is set in meson_options but not by the cmake stuff, so define it
+ * here if needed. */
+#define FILE_PROG "/usr/bin/file"
+#endif
+
 // Some document types have losely defined MIME types, about which xdg-mime, file, and libmagic may
 // differ. Map them to our own choice.
 static std::map<std::string, std::string> mimealiases{
