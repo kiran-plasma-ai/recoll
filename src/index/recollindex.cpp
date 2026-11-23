@@ -95,7 +95,9 @@ static int     op_flags;
 #define OPTVAL_DIAGS_DIAGSFILE 1003
 #define OPTVAL_NOPURGE 1004
 #define OPTVAL_STOP 1005
+#define OPTVAL_WEBCACHE_FREEABLE 1006
 static struct option long_options[] = {
+    {"webcache-freeable", 0, nullptr, OPTVAL_WEBCACHE_FREEABLE},
     {"webcache-compact", 0, nullptr, OPTVAL_WEBCACHE_COMPACT},
     {"webcache-burst", required_argument, nullptr, OPTVAL_WEBCACHE_BURST},
     {"notindexed", 0, nullptr, OPTVAL_DIAGS_NOTINDEXED},
@@ -431,6 +433,7 @@ static const char usage [] =
 "    Build stem database for additional language <lang>\n"
 "recollindex -E\n"
 "    Check configuration file for topdirs and other paths existence\n"
+"recollindex --webcache-freeable : show how much space could be freed by compacting the Web cache\n"
 "recollindex --webcache-compact : recover wasted space from the Web cache\n"
 "recollindex --webcache-burst <targetdir> : extract entries from the Web cache to the target\n"
 "recollindex --notindexed [filepath [filepath ...]] : check if the file arguments are indexed\n"
@@ -569,6 +572,7 @@ int main(int argc, char *argv[])
     int sleepsecs{60};
     string a_config;
     int ret;
+    bool webcache_freeable{false};
     bool webcache_compact{false};
     bool webcache_burst{false};
     bool diags_notindexed{false};
@@ -615,6 +619,7 @@ int main(int argc, char *argv[])
         case 'Z': op_flags |= OPT_Z; break;
         case 'z': op_flags |= OPT_z; break;
 
+        case OPTVAL_WEBCACHE_FREEABLE: webcache_freeable = true; break;
         case OPTVAL_WEBCACHE_COMPACT: webcache_compact = true; break;
         case OPTVAL_WEBCACHE_BURST: burstdir = optarg; webcache_burst = true;break;
         case OPTVAL_DIAGS_NOTINDEXED: diags_notindexed = true;break;
@@ -669,10 +674,19 @@ int main(int argc, char *argv[])
     }
 
     // Auxiliary, non-index-related things. Avoids having a separate binary.
-    if (webcache_compact || webcache_burst || diags_notindexed) {
+    if (webcache_compact || webcache_burst || diags_notindexed || webcache_freeable) {
         std::string ccdir = config->getWebcacheDir();
         std::string reason;
-        if (webcache_compact) {
+        if (webcache_freeable) {
+            std::string reason;
+            int64_t freed = CirCache::freedspace(ccdir, &reason);
+            if (freed < 0) {
+                std::cerr << "freedspace failed: " << reason << "\n";
+                exit(1);
+            }
+            std::cout << "Space which compacting would recover: " << freed << " bytes (" <<
+                displayableBytes(freed) << ")\n";
+        } else if (webcache_compact) {
             if (!CirCache::compact(ccdir, &reason)) {
                 std::cerr << "Web cache compact failed: " << reason << "\n";
                 exit(1);

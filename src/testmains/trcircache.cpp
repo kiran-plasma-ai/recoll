@@ -38,7 +38,8 @@ static char usage [] =
     "  The target should be first resized to hold all the data, else only\n"
     "  as many entries as capacity permit will be retained\n"
     " -C <dir> : recover space from erased entries. May temporarily need twice the current "
-    "    space used by the cache\n";
+    "    space used by the cache\n"
+    " -f <dir> : print the space which would be recovered by compacting the cache\n";
     ;
 
 static void
@@ -60,6 +61,7 @@ static int     op_flags;
 #define OPT_i     0x100
 #define OPT_p     0x200
 #define OPT_u     0x400
+#define OPT_f     0x800
 
 bool storeFile(CirCache& cc, const std::string fn);
 
@@ -87,6 +89,7 @@ int main(int argc, char **argv)
             case 'D': op_flags |= OPT_D; break;
             case 'd': op_flags |= OPT_d; break;
             case 'e': op_flags |= OPT_e; break;
+            case 'f': op_flags |= OPT_f; break;
             case 'g': op_flags |= OPT_g; break;
             case 'i':
                 op_flags |= OPT_i;
@@ -140,6 +143,19 @@ b1:
             std::cerr << "Compact failed: " << reason << "\n";
             return 1;
         }
+        return 0;
+    } else if (op_flags & OPT_f) {
+        if (argc) {
+            Usage();
+        }
+        std::string reason;
+        int64_t freed = CirCache::freedspace(dir, &reason);
+        if (freed < 0) {
+            std::cerr << "freedspace failed: " << reason << "\n";
+            return 1;
+        }
+        std::cout << "Space which compacting would recover: " << freed << " bytes (" <<
+            displayableBytes(freed) << ")\n";
         return 0;
     } else if (op_flags & OPT_a) {
         if (argc < 1) {

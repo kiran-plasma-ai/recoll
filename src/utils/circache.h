@@ -71,6 +71,25 @@ public:
     virtual int64_t size() const;
     /// Return the set maximum storage size in bytes.
     virtual int64_t maxsize() const;
+
+    /** Return the space (in bytes) which compact() would recover.
+     *
+     * This is the space currently occupied by erased entries and by the padding
+     * between entries. It is computed from the entry sizes as stored in the
+     * file. Note that compact() re-stores the data (and may compress it again),
+     * so the actual gain may differ slightly.
+     *
+     * The cache must be open. Returns -1 on error.
+     */
+    virtual int64_t freedspace();
+
+    /** Same as freedspace(), opening the storage for reading first.
+     * @param dir the cache directory.
+     * @param reason if not null, set to an explanatory message on error.
+     * @return the space which compact() would recover, or -1 on error.
+     */
+    static int64_t freedspace(const std::string& dir, std::string *reason = nullptr);
+
     /// Return the position of the start of the newest entry (nheadoffs).
     virtual int64_t nheadpos() const;
     /// Return the current write position. This is the EOF if the file is not full, or the start of
@@ -144,7 +163,8 @@ public:
                         std::string *reason = nullptr);
 
     /** Utility: rewrite the cache so that the space wasted to erased entries is recovered. 
-     * This may need to temporarily use twice the current cache disk space. */
+     * This may need to temporarily use twice the current cache disk space.
+     * Use freedspace() to compute in advance the amount of space which would be recovered. */
     static bool compact(const std::string& dir, std::string *reason = nullptr);
 
     /** Utility: extract all entries as metadata/data file pairs */

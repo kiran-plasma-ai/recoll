@@ -81,7 +81,7 @@ using namespace std::placeholders;
  *     circacheSizes = xxx yyy zzz
  *     xxx bytes of metadata
  *     yyy bytes of data
- *     zzz bytes of padding up to next object (only one entry has non zero)
+ *     zzz bytes of padding up to next object. Erased entries have xxx==yyy==0 
  *
  * There is a write position, which can be at eof while the file is growing, or inside the file if
  * we are recycling. This is stored in the header (oheadoffs), together with the maximum size. See
@@ -776,6 +776,62 @@ int64_t CirCache::maxsize() const
         return -1;
     }
     return m_d->m_maxsize;
+}
+
+// A scan callback which sums the space that compacting would recover: the
+// whole physical space of erased entries, and the padding of live ones.
+class CCScanHookFreed : public  CCScanHook {
+public:
+    int64_t freed{0};
+    CCScanHookFreed() {
+    }
+    virtual status takeone(int64_t, const string&, const EntryHeaderData& d) {
+        if (d.dicsize == 0) {
+            // Erased entry: the header and padding are all recoverable.
+            freed += CIRCACHE_HEADER_SIZE + d.padsize;
+        } else {
+            freed += d.padsize;
+        }
+        return Continue;
+    }
+};
+
+int64_t CirCache::freedspace()
+{
+    if (nullptr == m_d) {
+        LOGERR("CirCache::freedspace: null data\n");
+        return -1;
+    }
+    if (m_d->m_fd < 0) {
+        m_d->m_reason << "CirCache::freedspace: no data or not open";
+        return -1;
+    }
+
+    CCScanHookFreed freescan;
+    // Start at the oldest header, folding at EOF (same as dump() and get()).
+    switch (m_d->scan(m_d->m_oheadoffs, &freescan, true)) {
+    case CCScanHook::Eof:
+        LOGDEB0("CirCache::freedspace: " << freescan.freed << "\n");
+        return freescan.freed;
+    default:
+        return -1;
+    }
+}
+
+int64_t CirCache::freedspace(const string& dir, string *reason)
+{
+    CirCache cc(dir);
+    if (!cc.open(CC_OPREAD)) {
+        if (reason) {
+            *reason = "CirCache::freedspace: open failed in " + dir + " : " + cc.getReason();
+        }
+        return -1;
+    }
+    int64_t freed = cc.freedspace();
+    if (freed < 0 && reason) {
+        *reason = cc.getReason();
+    }
+    return freed;
 }
 
 int64_t CirCache::writepos() const
