@@ -30,6 +30,7 @@ pyexiv2_titles = {
     "Xmp.dc.title",
     "Xmp.lr.hierarchicalSubject",
     "Xmp.MicrosoftPhoto.LastKeywordXMP",
+    "Xmp.photoshop.Headline",
 }
 
 iptc_titles = {
@@ -70,6 +71,7 @@ class ImgTagExtractor(RclBaseHandler):
         keys = metadata.exif_keys + metadata.iptc_keys + metadata.xmp_keys
         mdic = {}
         for k in keys:
+            #self.em.rclog(f"{k} {metadata[k]} {str(metadata[k].raw_value)}")
             # we skip numeric keys and undecoded makernote data
             if k != "Exif.Photo.MakerNote" and not khexre.match(k):
                 mdic[k] = str(metadata[k].raw_value)
@@ -85,7 +87,8 @@ class ImgTagExtractor(RclBaseHandler):
             title = ""
             for v in ttdata:
                 v = v.replace("[", "").replace("]", "").replace("'", "")
-                title += v + " "
+                title += v + ", "
+            title = title.rstrip(", ")
             docdata += rclexecm.makebytes("<title>" + title + "</title>\n")
 
         # Dates
@@ -138,7 +141,7 @@ class ImgTagExtractor(RclBaseHandler):
         # everything is indexed and allows previewing them
         flddata = b""
         for k, v in mdic.items():
-            flddata += rclexecm.makebytes(k + " : " + rclexecm.htmlescape(mdic[k]) + "<br />")
+            flddata += rclexecm.makebytes(k + " : " + rclexecm.htmlescape(mdic[k]) + "<br/>\n")
         if len(flddata) > 1:
             docdata += b"<H3>F_I_E_L_D_S:</H3>\n<PRE>"
             docdata += flddata
