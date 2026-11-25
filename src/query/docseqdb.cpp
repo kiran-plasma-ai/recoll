@@ -39,7 +39,7 @@ DocSequenceDb::DocSequenceDb(std::shared_ptr<Rcl::Db> db,
 
 void DocSequenceDb::getTerms(HighlightData& hld)
 {
-    m_sdata->getTerms(hld);
+    m_fsdata->getTerms(hld);
 }
 
 void DocSequenceDb::getDocTerms(const Rcl::Doc& doc, std::vector<std::vector<std::string>>& terms)
