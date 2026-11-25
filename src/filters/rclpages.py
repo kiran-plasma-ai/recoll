@@ -34,7 +34,8 @@ class PagesHandler(RclBaseHandler):
         self.runner = rclrunsoffice.SofficeRunner(_sofficecmd)
 
     def html_text(self, inpath):
-        return self.runner.runsoffice(inpath)
+        status, txt = self.runner.runsoffice(inpath)
+        return txt
 
 
 if __name__ == "__main__":
