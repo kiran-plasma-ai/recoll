@@ -28,6 +28,7 @@ import subprocess
 import os
 import posixpath
 import platform
+import signal
 
 import rclexecm
 from rclexecm import logmsg as _deb
@@ -57,6 +58,8 @@ def findsoffice():
     _deb(f"sofficecmd {sofficecmd}")
     return sofficecmd
 
+def termhandler(sig, stk):
+    sys.exit(1)
 
 def _path2fileurl(path):
     if _platsys == "Windows":
@@ -72,6 +75,7 @@ def _path2fileurl(path):
 
 class SofficeRunner(object):
     def __init__(self, sofficecmd):
+        signal.signal(signal.SIGTERM, termhandler)
         self.tmpdir = rclexecm.SafeTmpDir("rclrsoff")
         # We use a separate soffice configuration to avoid polluting the normal user one. 
         # This is also necessary because simultaneous execs by multithreaded recoll *must*
@@ -97,18 +101,24 @@ class SofficeRunner(object):
         self.tmpdir.vacuumdir()
         cmd = self.cmdbase + [self.tmpdir.getpath(), inpath]
         try:
-            subprocess.check_call(cmd, stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL)
+            nenv = os.environ.copy()
+            if _platsys == "Windows":
+                nenv["TMP"] = self.tmpdir.getpath()
+                nenv["TEMP"] = self.tmpdir.getpath()
+            else:
+                nenv["TMPDIR"] = self.tmpdir.getpath()
+            subprocess.check_call(cmd, stderr=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                  env=nenv)
             infn = os.path.basename(inpath)
             inbase = os.path.splitext(infn)[0]
             htmlfn = os.path.join(self.tmpdir.getpath(), inbase) + ".html"
             if not os.path.exists(htmlfn):
-                _deb("rclrunsoffice: HTML file not found after running command", 2)
+                _deb("rclrunsoffice: HTML file not found after running command", loglevel=2)
                 return ""
-            return open(htmlfn).read()
+            return (0, open(htmlfn).read())
         except Exception as ex:
-            rclexecm.logmsg(f"soffice failed: {ex}")
-            return ""
-
+            _deb(f"soffice cmd failed [{cmd}]: {ex}", loglevel=2)
+            return (1, "")
 
 if __name__ == "__main__":
     sofficecmd = findsoffice()
@@ -116,5 +126,6 @@ if __name__ == "__main__":
         print("RECFILTERROR HELPERNOTFOUND soffice")
         sys.exit(1)
     runner = SofficeRunner(sofficecmd)
-    txt = runner.runsoffice(sys.argv[1])
+    status,txt = runner.runsoffice(sys.argv[1])
     sys.stdout.buffer.write(txt.encode('utf-8'))
+    sys.exit(status)
