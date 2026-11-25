@@ -46,6 +46,8 @@ $tagMap = {
 };
 
 %options = ('CharsetIPTC' => 'UTF8',
+            'CharsetFileName' => 'UTF8',
+            'WindowsLongPath' => 1,
             'DateFormat' => '%Y-%m-%d %H:%M:%S'
     );
 
