@@ -158,13 +158,17 @@ class SafeTmpDir:
         self.toptmp = None
         self.tmpdir = None
 
+    def onexc(self, func, path, excinfo):
+        logmsg(f"Error deleting {path}: {excinfo}", loglevel=2)
+
     def __del__(self):
         if self.toptmp:
             try:
                 if self.tmpdir:
-                    shutil.rmtree(self.tmpdir, True)
+                    shutil.rmtree(self.tmpdir, onexc=self.onexc)
                 os.rmdir(self.toptmp)
             except Exception as err:
+                logmsg("delete dir failed for " + self.toptmp, loglevel=2)
                 if self.em:
                     self.em.rclog("delete dir failed for " + self.toptmp)
 
