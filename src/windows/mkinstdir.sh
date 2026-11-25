@@ -119,7 +119,6 @@ copyqt()
 #  > class ControlData(RecordModel, metaclass=ControlDataType):
 copypython()
 {
-    set -x
     mkdir -p ${DESTDIR}/Share/filters/python
     rsync -av $PYTHON/ ${DESTDIR}/Share/filters/python || exit 1
     chkcp $PYTHON/python.exe $DESTDIR/Share/filters/python/python.exe
@@ -358,6 +357,7 @@ setlongpath()
     sed -e "s/@NAME@/$progname/" < $manifest > tmp.manifest
     # Test for existing manifest and merge, or just insert manifest
     if mt.exe -inputresource:"$exe" -out:bogus.manifest; then
+        rm -f bogus.manifest
         mt.exe -inputresource:"$exe" -manifest tmp.manifest -outputresource:"$exe" || \
             fatal mt.exe failed for $exe
     else
@@ -369,6 +369,7 @@ setlongpath()
 setlongpathall()
 {
     WDESTDIR=`echo $DESTDIR | sed -e s,/,, -e s,/,:/,`
+    cd ${RCL}/windows/
     for path in recoll.exe recollindex.exe recollq.exe rclstartw.exe \
                 Share/filters/antiword.exe \
                 Share/filters/pffinstall/mingw32/bin/pffexport.exe \
