@@ -348,6 +348,42 @@ copypyrecoll()
     done
 }
 
+# Insert or merge a manifest expressing support for long paths into an executable
+# Usage: setlongpath progpath input.manifest
+setlongpath()
+{
+    exe=$1
+    manifest=$2
+    progname=`basename "$exe" .exe`
+    sed -e "s/@NAME@/$progname/" < $manifest > tmp.manifest
+    # Test for existing manifest and merge, or just insert manifest
+    if mt.exe -inputresource:"$exe" -out:bogus.manifest; then
+        mt.exe -inputresource:"$exe" -manifest tmp.manifest -outputresource:"$exe" || \
+            fatal mt.exe failed for $exe
+    else
+        mt.exe -manifest tmp.manifest -outputresource:"$exe" || \
+            fatal mt.exe failed for $exe
+    fi
+}
+
+setlongpathall()
+{
+    WDESTDIR=`echo $DESTDIR | sed -e s,/,, -e s,/,:/,`
+    for path in recoll.exe recollindex.exe recollq.exe rclstartw.exe \
+                Share/filters/antiword.exe \
+                Share/filters/pffinstall/mingw32/bin/pffexport.exe \
+                Share/filters/pffinstall/mingw32/bin/pffinfo.exe \
+                Share/filters/poppler/Library/bin/pdfdetach.exe \
+                Share/filters/poppler/Library/bin/pdfinfo.exe \
+                Share/filters/poppler/Library/bin/pdftoppm.exe \
+                Share/filters/poppler/Library/bin/pdftotext.exe \
+                Share/filters/unrtf.exe \
+                Share/filters/wpd/wpd2html.exe \
+                ; do
+        setlongpath "${WDESTDIR}/$path" longpath.manifest.in
+    done
+}
+
 # First check that the config is ok
 diff -q $RCL/common/autoconfig.h $RCL/common/autoconfig-win.h || \
     fatal autoconfig.h and autoconfig-win.h differ
@@ -378,7 +414,8 @@ copyaspell
 copychm
 copypyrecoll
 copymagic
-# copyredist
 copymsvcrt
+
+setlongpathall
 
 echo "MKINSTDIR OK"
