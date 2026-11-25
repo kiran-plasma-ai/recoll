@@ -276,11 +276,11 @@ vector<CharFlags> kindflags {
 string HighlightData::toString() const
 {
     string out;
-    out.append("\nUser terms (orthograph): ");
+    out.append("\nuterms: User terms (for spelling): ");
     for (const auto& term : uterms) {
         out.append(" [").append(term).append("]");
     }
-    out.append("\nUser terms to Query terms:");
+    out.append("\nterms: Db Query term to org User term: ");
     for (const auto& entry: terms) {
         out.append("[").append(entry.first).append("]->[");
         out.append(entry.second).append("] ");
@@ -299,6 +299,7 @@ string HighlightData::toString() const
             for (unsigned int j = 0; j < ugroups[ugidx].size(); j++) {
                 out.append("[").append(ugroups[ugidx][j]).append("] ");
             }
+            rtrimstring(out);
             out.append(") ->");
         }
         if (tg.kind == HighlightData::TermGroup::TGK_TERM) {
