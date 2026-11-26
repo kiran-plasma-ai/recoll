@@ -5879,9 +5879,9 @@ Important
           counterproductive. If you find otherwise, please drop me a note.
 
    filtermaxseconds
-          Linux: maximum external filter execution time in seconds.
-          Default 1200 (20mn). Set to 0 for no limit. This is mainly to
-          avoid infinite loops in postscript files (loop.ps)
+          Maximum external filter execution time in seconds. Default 1200
+          (20mn). Set to 0 for no limit. This is mainly to avoid infinite
+          loops in postscript files (loop.ps)
 
    filtermaxmbytes
           Linux: maximum virtual memory space for filter processes
@@ -6154,7 +6154,7 @@ Important
 
    sofficecmd
           Path to the soffice command (e.g. from libreoffice) This is used
-          for Apple pages documents and big openoffice spreadsheets. Use
+          for Apple pages documents and big spreadsheets. Use
           double-quoting if there are spaces in the path (e.g. C:/Program
           Files/) *and* you want to add parameters to the default command
           (uncommon). If not set, recoll will try to find it in the PATH.
@@ -6363,8 +6363,8 @@ Important
    tesseractcmd
           Path for the tesseract command. Do not quote. This is mostly
           useful on Windows, or for specifying a non-default tesseract
-          command. E.g. on Windows. tesseractcmd =
-          C:/ProgramFiles/Tesseract-OCR/tesseract.exe
+          command. E.g. on Windows. tesseractcmd = C:/Program
+          Files/Tesseract-OCR/tesseract.exe
 
    abbyylang
           Language to assume for abbyy OCR. Important for improving the

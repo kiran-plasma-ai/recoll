@@ -560,7 +560,7 @@ counterproductive. If you find otherwise, please drop me a note.
 </para></listitem></varlistentry>
 <varlistentry id="RCL.CONFIG.RECOLLCONF.FILTERMAXSECONDS">
 <term><varname>filtermaxseconds</varname></term>
-<listitem><para>Linux: maximum external filter execution time in seconds. Default 1200
+<listitem><para>Maximum external filter execution time in seconds. Default 1200
 (20mn). Set to 0 for no limit. This is mainly to avoid infinite loops in postscript files
 (loop.ps)
 </para></listitem></varlistentry>
@@ -826,7 +826,7 @@ values are the 2-letter language codes (e.g. "en", "fr"...)
 </para></listitem></varlistentry>
 <varlistentry id="RCL.CONFIG.RECOLLCONF.SOFFICECMD">
 <term><varname>sofficecmd</varname></term>
-<listitem><para>Path to the soffice command (e.g. from libreoffice) This is used for Apple pages documents and big openoffice spreadsheets.
+<listitem><para>Path to the soffice command (e.g. from libreoffice) This is used for Apple pages documents and big spreadsheets.
 Use double-quoting if there are spaces in the path (e.g. C:/Program Files/) *and* you want
 to add parameters to the default command (uncommon). If not set, recoll will try to find it in
 the PATH.
@@ -1031,7 +1031,7 @@ eng+fra. The value can be redefined in subtrees.
 <term><varname>tesseractcmd</varname></term>
 <listitem><para>Path for the tesseract command. Do not quote. This is mostly useful on Windows, or for specifying a non-default
 tesseract command. E.g. on Windows.
-tesseractcmd = C:/ProgramFiles/Tesseract-OCR/tesseract.exe
+tesseractcmd = C:/Program Files/Tesseract-OCR/tesseract.exe
 </para></listitem></varlistentry>
 <varlistentry id="RCL.CONFIG.RECOLLCONF.ABBYYLANG">
 <term><varname>abbyylang</varname></term>

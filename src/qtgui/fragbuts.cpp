@@ -124,19 +124,32 @@ private:
     bool radio{false};
 };
 
+static std::string examplefragfile()
+{
+    std::string base{"fragment-buttons"};
+    std::string fn;
+    for (const auto& langsuff : uiLanguages()) {
+        fn = path_cat(theconfig->getDatadir(),
+                      {"examples", base + (langsuff.empty()?"":"-") + langsuff + ".xml"});
+        std::cerr << "Testing [" << fn << "]\n";
+        if (path_exists(fn))
+            return fn;
+    }
+    // Return the old value anyway...
+    return path_cat(theconfig->getDatadir(), {"examples", base + ".xml"});
+}
 
 FragButs::FragButs(QWidget* parent)
     : QWidget(parent), m_reftime(0), m_ok(false)
 {
-    m_fn = path_cat(theconfig->getConfDir(), "fragment-buttons.xml");
     string data, reason;
+    m_fn = path_cat(theconfig->getConfDir(), "fragment-buttons.xml");
     if (!path_exists(m_fn)) {
         // Try the older name
         m_fn = path_cat(theconfig->getConfDir(), "fragbuts.xml");
         if (!path_exists(m_fn)) {
             // No configuration file yet: create it from the sample file
-            string src = path_cat(theconfig->getDatadir(), "examples");
-            src = path_cat(src, "fragment-buttons.xml");
+            string src = examplefragfile();
             m_fn = path_cat(theconfig->getConfDir(), "fragment-buttons.xml");
             copyfile(src, m_fn, reason);
         }

@@ -140,10 +140,17 @@ copyrecoll()
     chkcp $RCL/COPYING                  $DESTDIR/COPYING.txt
     chkcp $RCL/doc/user/usermanual.html $DESTDIR/Share/doc
     chkcp $RCL/doc/user/docbook-xsl.css $DESTDIR/Share/doc
+    for lang in ru zh_CN; do
+        mkdir $RCL/doc/user/$lang
+        chkcp $RCL/doc/user/$lang/usermanual.html $DESTDIR/Share/doc/$lang/
+        chkcp $RCL/doc/user/$lang/docbook-xsl.css $DESTDIR/Share/doc/$lang/
+    done
     mkdir -p $DESTDIR/Share/doc/webhelp
     rsync -av $RCL/doc/user/webhelp/docs/* $DESTDIR/Share/doc/webhelp || exit 1
     chkcp $RCL/sampleconf/fields          $DESTDIR/Share/examples
     chkcp $RCL/sampleconf/fragment-buttons.xml  $DESTDIR/Share/examples
+    chkcp $RCL/sampleconf/fragment-buttons-fr.xml  $DESTDIR/Share/examples
+    chkcp $RCL/sampleconf/fragment-buttons-zh.xml  $DESTDIR/Share/examples
     chkcp $RCL/sampleconf/mimeconf        $DESTDIR/Share/examples
     chkcp $RCL/sampleconf/mimeview        $DESTDIR/Share/examples
     chkcp $RCL/sampleconf/mimemap         $DESTDIR/Share/examples

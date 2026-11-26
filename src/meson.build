@@ -561,6 +561,8 @@ example_files = files(
 'sampleconf/backends',
 'sampleconf/fields',
 'sampleconf/fragment-buttons.xml',
+'sampleconf/fragment-buttons-zh.xml',
+'sampleconf/fragment-buttons-fr.xml',
 'sampleconf/mimeconf',
 'sampleconf/mimemap',
 'sampleconf/mimeview',
@@ -585,6 +587,18 @@ doc_files = files(
 'doc/user/usermanual.html',
 )
 install_data(doc_files, install_dir: get_option('datadir') / 'recoll' / 'doc')
+
+cn_doc_files = files(
+'doc/user/zh_CN/docbook-xsl.css',
+'doc/user/zh_CN/usermanual.html',
+)
+install_data(cn_doc_files, install_dir: get_option('datadir') / 'recoll' / 'doc' / 'zh_CN')
+
+#ru_doc_files = files(
+#'doc/user/ru/docbook-xsl.css',
+#'doc/user/ru/usermanual.html',
+#)
+#install_data(ru_doc_files, install_dir: get_option('datadir') / 'recoll' / 'doc' / 'ru')
 
 if get_option('indexer') and get_option('systemd')
    install_data('index/recollindex@.service', install_dir: get_option('systemd-system-unit-dir'))

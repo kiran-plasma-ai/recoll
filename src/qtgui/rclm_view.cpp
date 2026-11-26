@@ -605,7 +605,15 @@ void RclMain::execViewer(
 
 void RclMain::startManual(const string& index)
 {
-    string docdir = path_cat(theconfig->getDatadir(), "doc");
+    std::string docdir = path_cat(theconfig->getDatadir(), "doc");
+
+    for (const auto& lang : uiLanguages()) {
+        std::string tdir = path_cat(docdir, lang);
+        if (path_isdir(tdir)) {
+            docdir = tdir;
+            break;
+        }
+    }
 
     // The single page user manual is nicer if we have an index. Else
     // the webhelp one is nicer if it is present

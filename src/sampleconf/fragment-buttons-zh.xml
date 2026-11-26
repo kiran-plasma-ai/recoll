@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Example file for configuring the "Query fragments" window.
+     Each <buttons> or <radiobuttons> element defines a lines of buttons
+     Each active button adds a query language fragment to the current query
+     before execution. 
+-->
+
+<fragbuttons version="1.0">
+
+  <buttons>
+    <message>
+      <label>&lt;p align="center">&lt;b>这是一个示例&lt;/b>。请查看手册
+        (&lt;a href="https://www.recoll.org/usermanual/webhelp/docs/RCL.SEARCH.GUI.FRAGBUTS.html">查询
+        片段窗口一节&lt;/a>) 以获取说明。&lt;p></label> 
+    </message>
+  </buttons>
+
+  <radiobuttons>
+    <!-- Actually useful: toggle WEB queue results inclusion -->
+    <fragbutton>
+      <label>包含 Web 结果</label>
+      <frag></frag>
+    </fragbutton>
+
+    <fragbutton>
+      <label>排除 Web 结果</label>
+      <frag>-rclbes:BGL</frag>
+    </fragbutton>
+
+    <fragbutton>
+      <label>仅 Web 结果</label>
+      <frag>rclbes:BGL</frag>
+    </fragbutton>
+
+  </radiobuttons>
+
+  <radiobuttons>
+    <!-- Standalone/embedded switch -->
+    <fragbutton>
+      <label>包含嵌入文档</label>
+      <frag></frag>
+    </fragbutton>
+    <fragbutton>
+      <label>仅独立文档</label>
+      <frag>issub:0</frag>
+    </fragbutton>
+    <fragbutton>
+      <label>仅嵌入文档</label>
+      <frag>issub:1</frag>
+    </fragbutton>
+  </radiobuttons>
+
+  <buttons>
+
+    <fragbutton>
+      <label>示例：2010 年</label>
+      <frag>date:2010-01-01/2010-12-31</frag>
+    </fragbutton>
+
+    <fragbutton>
+      <label>示例：c++ 文件</label>
+      <frag>ext:cpp OR ext:cxx</frag>
+    </fragbutton>
+
+    <fragbutton>
+      <label>示例：我的大目录</label>
+      <frag>dir:/my/great/directory</frag>
+    </fragbutton>
+
+  </buttons>
+
+</fragbuttons>

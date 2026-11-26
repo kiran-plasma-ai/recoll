@@ -65,6 +65,26 @@ extern RclConfig *theconfig;
 AdvSearchHist *g_advshistory;
 bool semantic_enabled{false};
 
+// Note: g_uilang is something like en_US or en. QTranslator.load() further down knows to find
+// recoll_fr.qm if recoll_fr_FR.qm does not exist. It will not try to load recoll_zh_CN
+// though, if g_uilang; is set to zh by one of the above, which is a problem because we
+// distribute zh_CN (in case we ever get zh_TW?).This is the only message file with a fully
+// qualified locale, so we special-case it (see further). rem: in the files distributed with
+// qt only zh_CN/TW and pt_BR exist.
+static std::string g_uilang;
+std::vector<std::string> uiLanguages()
+{
+    std::vector<std::string> out;
+    out.push_back(g_uilang);
+    auto us = g_uilang.find('_');
+    if (us != std::string::npos) {
+        out.push_back(g_uilang.substr(0, us));
+    } else if (g_uilang == "zh")
+        out.push_back("zh_CN");
+    out.push_back("");
+    return out;
+}
+
 std::mutex thetempfileslock;
 // Use a list not a vector so that contained objects have stable
 // addresses when extending.
@@ -427,23 +447,18 @@ int main(int argc, char **argv)
     //    fprintf(stderr, "recollinit done\n");
 
     // Interface language
-    QString slang;
     if (op_flags & OPT_L) {
-        slang = u8s2qs(a_lang);
+        g_uilang = a_lang;
     } else if (!prefs.uilanguage.isEmpty()) {
-        slang = prefs.uilanguage;
+        g_uilang = qs2u8s(prefs.uilanguage);
     } else {
-        // Note: name() returns something like en_US. QTranslator.load() further down knows to find
-        // recoll_fr.qm if recoll_fr_FR.qm does not exist. It will not try to load recoll_zh_CN
-        // though, if slang is set to zh by one of the above, which is a problem because we
-        // distribute zh_CN (in case we ever get zh_TW?).This is the only message file with a fully
-        // qualified locale, so we special-case it (see further). rem: in the files distributed with
-        // qt only zh_CN/TW and pt_BR exist.
-        slang = QLocale::system().name();
+        // Note: name() returns something like en_US.
+        g_uilang = qs2u8s(QLocale::system().name());
     }
+
     // Translations for Qt standard widgets
     QTranslator qt_trans(0);
-    if (qt_trans.load(QString("qt_%1").arg(slang), 
+    if (qt_trans.load(QString("qt_%1").arg(u8s2qs(g_uilang)),
 #if (QT_VERSION >= QT_VERSION_CHECK(6, 0, 0))
                       QLibraryInfo::path
 #else
@@ -456,11 +471,11 @@ int main(int argc, char **argv)
     // Translations for Recoll
     string translatdir = path_cat(theconfig->getDatadir(), "translations");
     QTranslator translator(0);
-    auto loaded = translator.load(QString("recoll_") + slang, translatdir.c_str());
-    if (!loaded && slang == "zh") {
-        // See comment above QLocale::system().name()
-        slang = "zh_CN";
-        loaded = translator.load(QString("recoll_") + slang, translatdir.c_str());
+    bool loaded = false;
+    for (const auto& lang : uiLanguages()) {
+        // Note: we waste a test on recoll_.ts because the last elt in the vector is empty.
+        if ((loaded = translator.load(QString("recoll_") + u8s2qs(lang), translatdir.c_str())))
+            break;
     }
     if (loaded)
         app.installTranslator(&translator);

@@ -155,16 +155,22 @@ static bool xmlToAsciiDoc(const string& xml)
     return true;
 }
 
-string idprefix = "RCL.INSTALL.CONFIG.RECOLLCONF";
+std::string idprefix;
 
-static bool xmlToDocbook(const string& xml)
+static bool xmlToDocbook(const string& xml, int sectlevel)
 {
     //LOGDEB("xmlToDocbook: [" << xml << "]");
     
     class XMLToDoc : public PicoXMLParser {
     public:
-        XMLToDoc(const string& x, stringstream& out)
-            : PicoXMLParser(x), m_out(out), m_sect3(false) {
+        std::string m_topsect, m_etopsect, m_subsect, m_esubsect;
+
+        XMLToDoc(const string& x, stringstream& out, int sectlevel)
+            : PicoXMLParser(x), m_out(out) {
+            m_topsect = std::string("<sect") + std::to_string(sectlevel) + " ";
+            m_etopsect = std::string("</sect") + std::to_string(sectlevel) + ">";
+            m_subsect = std::string("<sect") + std::to_string(sectlevel+1) + " ";
+            m_esubsect = std::string("</sect") + std::to_string(sectlevel+1) + ">";
         }
 
         virtual void startElement(const string& tagname,
@@ -202,14 +208,14 @@ static bool xmlToDocbook(const string& xml)
                 // include everything in a sectX (this can't be just a
                 // list of sectX+1)
                 m_out << "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n" <<
-                    "<sect2 id=\"" << idprefix << "\">\n<title>" << 
+                    m_topsect << " id=\"" << idprefix << "\">\n<title>" << 
                     m_other << "</title>\n";
                 m_other.clear();
             } else if (!tagname.compare("grouptitle")) {
                 if (m_sect3) {
-                    m_out << "</variablelist></sect3>\n";
+                    m_out << "</variablelist>" << m_esubsect << '\n';
                 }
-                m_out << "<sect3 id=\"" << idprefix << "." <<
+                m_out << m_subsect << " id=\"" << idprefix << "." <<
                     stringtoupper((const string&)m_id) << "\">\n<title>" << 
                     m_other << "</title><variablelist>" << '\n';
                 m_sect3 = true;
@@ -251,11 +257,11 @@ static bool xmlToDocbook(const string& xml)
         string m_id;
         string m_type;
         string m_other;
-        bool m_sect3;
+        bool m_sect3{false};
     };
 
     stringstream otxt;
-    XMLToDoc parser(xml, otxt);
+    XMLToDoc parser(xml, otxt, sectlevel);
     try {
         if (!parser.parse()) {
             cerr << "Parse failed: " << parser.getLastErrorMessage() << '\n';
@@ -267,9 +273,9 @@ static bool xmlToDocbook(const string& xml)
     }
     cout << otxt.str();
     if (parser.m_sect3) {
-        cout << "</variablelist></sect3>\n";
+        cout << "</variablelist>" << parser.m_esubsect << '\n';
     }
-    cout << "</sect2>\n";
+    cout << parser.m_etopsect << '\n';
     return true;
 }
 
@@ -406,6 +412,7 @@ static char usage [] =
     "--asciidoc|-a : extract xml-formatted comments and convert to asciidoc\n"
     "--docbook|-d : extract xml-formatted comments and convert to docbook\n"
     "--idprefix|-i : id for the top element (dflt: RCL.INSTALL.CONFIG.RECOLLCONF)\n"
+    "--sectlevel|-S : set the top section level for docbook (default 2)\n"
     "--man|-m : extract xml-formatted comments and convert to man page\n"
     "--strip : write out the configuration, just keeping the brief comments\n"
     ;
@@ -418,12 +425,16 @@ void Usage()
 }
 
 static struct option long_options[] = {
+    // Processing kind
     {"extract", 0, 0, 'x'},
     {"asciidoc", 0, 0, 'a'},
     {"docbook", 0, 0, 'd'},
     {"man", 0, 0, 'm'},
     {"strip", 0, 0, 's'},
+
+    // Options
     {"idprefix", 1, 0, 'i'},
+    {"sectlevel", 1, 0, 'S'},
     {0, 0, 0, 0}
 };
 
@@ -433,6 +444,7 @@ int main(int argc, char **argv)
     int ret;
     int option_index = 0;
     int what = 0;
+    int sectlevel = 2;
     while ((ret = getopt_long(argc, argv, "xadmsi:", long_options, &option_index)) != -1) {
         switch (ret) {
         case 'x': if (what) Usage();what = ret; break;
@@ -441,7 +453,8 @@ int main(int argc, char **argv)
         case 'm': if (what) Usage();what = ret; break;
         case 's': if (what) Usage();what = ret; break;
 
-        case 'i': idprefix=optarg; break;
+        case 'i': idprefix = optarg; break;
+        case 'S': sectlevel = atoi(optarg); break;
             
         default: Usage();
         }
@@ -458,10 +471,10 @@ int main(int argc, char **argv)
     }
 
     bool ro = true;
-    ConfTree *conftree = 0;
+    std::unique_ptr<ConfTree> conftree;
     switch (flist.size()) {
     case 1:
-        conftree = new ConfTree(flist.front().c_str(), ro);
+        conftree = std::make_unique<ConfTree>(flist.front().c_str(), ro);
         break;
     case 0:
         Usage();
@@ -471,22 +484,26 @@ int main(int argc, char **argv)
     if (what == 'x') {
         bool ok = conftree->commentsAsXML(cout);
         if (ok) {
-            exit(0);
+            return 0;
         } else {
             std::cerr << "XML comment extraction (commentsAsXML) failed\n";
-            exit(1);
+            return 1;
         }
     }
 
     stringstream stream;
     bool ok = conftree->commentsAsXML(stream);
     if (!ok) {
-        exit(1);
+        return 1;
     }
     if (what == 'a') {
         ok = xmlToAsciiDoc(stream.str());
     } else if (what == 'd') {
-        ok = xmlToDocbook(stream.str());
+        if (idprefix.empty()) {
+            std::cerr << "xmlToDocbook needs idprefix to be set\n";
+            return 1;
+        }
+        ok = xmlToDocbook(stream.str(), sectlevel);
     } else if (what == 'm') {
         ok = xmlToMan(stream.str());
     } else if (what == 's') {
@@ -494,5 +511,5 @@ int main(int argc, char **argv)
     } else {
         Usage();
     }
-    exit(ok ? 0 : 1);
+    return ok ? 0 : 1;
 }

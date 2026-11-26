@@ -58,7 +58,8 @@ usermanual.pdf: usermanual.xml recoll.conf.xml
 recoll.conf.xml: ../../sampleconf/recoll.conf
 	test -x $(UTILBUILDS)/confxml && $(UTILBUILDS)/confxml --docbook --sectlevel=1 \
         --idprefix=RCL.CONFIG.RECOLLCONF  \
-        ../../sampleconf/recoll.conf  > recoll.conf.xml || touch recoll.conf.xml
+        ../../sampleconf/recoll.conf  | sed -e 's/&nbsp;/ /' > recoll.conf.xml || \
+        touch recoll.conf.xml
 
 # Generating a restructured text version, for uploading to readthedocs.
 # Does not really work, the internal links are botched. pandoc

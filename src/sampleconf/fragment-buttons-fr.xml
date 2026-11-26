@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Fichier d'exemple de configuration de la fenêtre "Query fragments".
+     Chaque élément <buttons> ou <radiobuttons> définit une ligne de boutons.
+     Chaque bouton actif ajoute un fragment de langage d'interrogation à chaque recherche.
+-->
+
+<fragbuttons version="1.0">
+
+  <buttons>
+    <message>
+      <label>&lt;p align="center">&lt;b>Ceci est un exemple&lt;/b>. Voir le manuel dans la section
+        (&lt;a href="https://www.recoll.org/usermanual/webhelp/docs/RCL.SEARCH.GUI.FRAGBUTS.html">Query
+        Fragments Window&lt;/a>) pour plus de détails.&lt;p></label> 
+    </message>
+  </buttons>
+
+  <radiobuttons>
+    <!-- Effectivement utile: sélectionner l'inclusion des résultats de l'archive WEB -->
+    <fragbutton>
+      <label>Inclure l'archive Web</label>
+      <frag></frag>
+    </fragbutton>
+
+    <fragbutton>
+      <label>Exclure l'archive Web</label>
+      <frag>-rclbes:BGL</frag>
+    </fragbutton>
+
+    <fragbutton>
+      <label>Seulement l'archive Web</label>
+      <frag>rclbes:BGL</frag>
+    </fragbutton>
+
+  </radiobuttons>
+
+  <radiobuttons>
+    <!-- Standalone/embedded switch -->
+    <fragbutton>
+      <label>Inclure les sous-documentss</label>
+      <frag></frag>
+    </fragbutton>
+    <fragbutton>
+      <label>Seulement les documents indépendants</label>
+      <frag>issub:0</frag>
+    </fragbutton>
+    <fragbutton>
+      <label>Seulement les sous-documents</label>
+      <frag>issub:1</frag>
+    </fragbutton>
+  </radiobuttons>
+
+  <buttons>
+
+    <fragbutton>
+      <label>Exemple: année 2010</label>
+      <frag>date:2010-01-01/2010-12-31</frag>
+    </fragbutton>
+
+    <fragbutton>
+      <label>Exemple: fichers C++</label>
+      <frag>ext:cpp OR ext:cxx</frag>
+    </fragbutton>
+
+    <fragbutton>
+      <label>Exemple: mon répertoire préféré</label>
+      <frag>dir:/mon/cher/dossier</frag>
+    </fragbutton>
+
+  </buttons>
+
+</fragbuttons>
