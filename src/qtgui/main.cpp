@@ -433,9 +433,14 @@ int main(int argc, char **argv)
     } else if (!prefs.uilanguage.isEmpty()) {
         slang = prefs.uilanguage;
     } else {
+        // Note: name() returns something like en_US. QTranslator.load() further down knows to find
+        // recoll_fr.qm if recoll_fr_FR.qm does not exist. It will not try to load recoll_zh_CN
+        // though, if slang is set to zh by one of the above, which is a problem because we
+        // distribute zh_CN (in case we ever get zh_TW?).This is the only message file with a fully
+        // qualified locale, so we special-case it (see further). rem: in the files distributed with
+        // qt only zh_CN/TW and pt_BR exist.
         slang = QLocale::system().name();
     }
-
     // Translations for Qt standard widgets
     QTranslator qt_trans(0);
     if (qt_trans.load(QString("qt_%1").arg(slang), 
@@ -452,6 +457,11 @@ int main(int argc, char **argv)
     string translatdir = path_cat(theconfig->getDatadir(), "translations");
     QTranslator translator(0);
     auto loaded = translator.load(QString("recoll_") + slang, translatdir.c_str());
+    if (!loaded && slang == "zh") {
+        // See comment above QLocale::system().name()
+        slang = "zh_CN";
+        loaded = translator.load(QString("recoll_") + slang, translatdir.c_str());
+    }
     if (loaded)
         app.installTranslator(&translator);
 

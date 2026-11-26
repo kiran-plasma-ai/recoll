@@ -137,8 +137,7 @@ i18n/recoll_sv.ts \
 i18n/recoll_tr.ts \
 i18n/recoll_uk.ts \
 i18n/recoll_xx.ts \
-i18n/recoll_zh_CN.ts \
-i18n/recoll_zh.ts
+i18n/recoll_zh_CN.ts
 
 windows {
   # NOTE: Copy this file into recoll-win.pro before building
