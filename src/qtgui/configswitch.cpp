@@ -39,7 +39,7 @@ void ConfigSwitchW::init()
             m_qdirs.push_back(path2qs(e));
     }
     m_qdirs.push_back(tr("Choose other"));
-    for (const auto& e : qAsConst(m_qdirs)) {
+    for (const auto& e : std::as_const(m_qdirs)) {
         dirsCMB->addItem(e);
     }
     connect(this, SIGNAL(finished(int)), this, SLOT(done(int)));

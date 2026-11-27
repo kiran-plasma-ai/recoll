@@ -428,7 +428,7 @@ void rwSettings(bool writing)
         while (prefs.asearchSubdirHist.size() > 20)
             prefs.asearchSubdirHist.pop_back();
         g_dynconf->eraseAll(asbdSk);
-        for (const auto& qdbd : qAsConst(prefs.asearchSubdirHist)) {
+        for (const auto& qdbd : std::as_const(prefs.asearchSubdirHist)) {
             g_dynconf->enterString(asbdSk, qs2utf8s(qdbd));
         }
     } else {
