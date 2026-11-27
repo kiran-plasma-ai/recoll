@@ -78,12 +78,16 @@ doc/user/00README.txt
 doc/user/Makefile
 doc/user/custom.xsl
 doc/user/docbook-xsl.css
-doc/user/docbook.css
 doc/user/frag-sample.png
 doc/user/recoll.conf.xml
-doc/user/usermanual-russian.html
+doc/user/ru/
+doc/user/ru/docbook-xsl.css
+doc/user/ru/usermanual.html
 doc/user/usermanual.html
 doc/user/usermanual.xml
+doc/user/zh_CN/
+doc/user/zh_CN/docbook-xsl.css
+doc/user/zh_CN/usermanual.html
 filters/
 filters/abiword.xsl
 filters/archivextract.py
@@ -414,7 +418,6 @@ qtgui/i18n/recoll_sv.ts
 qtgui/i18n/recoll_tr.ts
 qtgui/i18n/recoll_uk.ts
 qtgui/i18n/recoll_xx.ts
-qtgui/i18n/recoll_zh.ts
 qtgui/i18n/recoll_zh_CN.ts
 qtgui/idxmodel.cpp
 qtgui/idxmodel.h
@@ -641,6 +644,8 @@ rclgrep/rclgrep.cpp
 sampleconf/
 sampleconf/backends
 sampleconf/fields
+sampleconf/fragment-buttons-fr.xml
+sampleconf/fragment-buttons-zh.xml
 sampleconf/fragment-buttons.xml
 sampleconf/macos/
 sampleconf/macos/mimeview

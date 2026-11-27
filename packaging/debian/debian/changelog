@@ -1,14 +1,33 @@
+recoll (1.46.1-1~ppaPPAVERS~SERIES1) SERIES; urgency=low
+
+  * Import contributed Chinese translation. Improve the GUI help function to
+    open the manual in the right language if available.
+  * GUI: fix: the Preview search was not working (no preset search terms) when a
+    side filter was set prior to the search.
+  * Fix: Running libreoffice soffice on big spreadsheets or Apple pages
+    documents would leave temporary files around.
+  * Windows: restore using mtime for up to date checks. Versions 1.43.13 to
+    1.46.0 incorrectly used CreationTime in most (not all) cases. This change
+    will cause some reindexing, but it was necessary.
+  * Windows: set the longPathAware attribute on all programs so that paths
+    longer than 260 characters can be processed on an appropriately configured
+    system. 
+  * Windows: image indexing: the handler can now process long and/or non-ASCII
+    paths. 
+  
+ -- Jean-Francois Dockes <jf@dockes.org>  Fri, 27 Nov 2026 09:40:00 +0100
+
 recoll (1.46.0-1~ppaPPAVERS~SERIES1) SERIES; urgency=low
 
   * Add option to use the MeCab text analyser for Japanese.
   * GUI: fix preview sometimes not using the original document because of
     missing UDI in Doc object.
-  * Windows: fix soffice execution (optionally needed for big
-    spreadsheets).
+  * Windows: fix soffice execution (optionally needed for big spreadsheets).
   * Windows: fix magic.mgc missing from distribution.
   * Windows: update Python extension supported Python versions.
-  * MacOS bundle: do copy the .qm files. The GUI messages were only
-    available in English.
+  * Windows: recollq now properly processes non-ASCII command line arguments.
+  * MacOS bundle: do copy the .qm files. The GUI messages were only available
+    in English.
   * MacOS: portable installs.
   
  -- Jean-Francois Dockes <jf@dockes.org>  Mon, 16 Nov 2026 14:20:00 +0100
