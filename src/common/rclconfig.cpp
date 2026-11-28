@@ -1790,12 +1790,11 @@ string RclConfig::getCachedirPath(const char *varname, const char *dflt) const
 // For example, we execute an aspell command to create the spelling dictionary, and the parameter is
 // a path to a dictionary file located inside the configuration directory.
 // 
-// This code is now mostly (only?) necessary for aspell as we use a patched Xapian, modified to
-// properly handle Unicode paths, so that the shortpath getDbDir() is probably redundant.
+// This code is now only necessary for aspell as we use a patched Xapian, modified to
+// properly handle Unicode paths.
 //
 // Note that it is not clear from the Windows doc that the shortpath call is going to work in all
-// cases (file system types etc.). It returns the original path in case it fails, so it's important
-// that the essential code (Xapian) can deal with Unicode paths.
+// cases (file system types etc.). It returns the original path in case it fails.
 static string maybeshortpath(const std::string& in)
 {
 #ifdef _WIN32

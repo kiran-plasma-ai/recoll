@@ -329,17 +329,17 @@ static bool createstemdb(RclConfig *config, const string &lang)
 // path) or fail.
 // In addition, topdirs, skippedPaths, daemSkippedPaths entries should
 // match existing files or directories. Warn if they don't
-static bool checktopdirs(RclConfig *config, vector<string>& nonexist)
+static bool checktopdirs(RclConfig *config, vector<string>& nonexist, std::string& reason)
 {
     o_topdirs = config->getTopdirs();
     if (o_topdirs.empty()) {
-        cerr << "No 'topdirs' parameter in configuration\n";
-        LOGERR("recollindex:No 'topdirs' parameter in configuration\n");
+        reason = "No 'topdirs' (start directories) parameter found in configuration\n";
         return false;
     }
 
     // If a restricted list for real-time monitoring exists check that
     // all entries are descendants from a topdir
+    bool allfound = true;
     vector<string> mondirs = config->getTopdirs(true);
     for (const auto& sub : mondirs) {
         bool found{false};
@@ -350,29 +350,25 @@ static bool checktopdirs(RclConfig *config, vector<string>& nonexist)
             }
         }
         if (!found) {
-            string s("Real time monitoring directory entry " + sub +
-                     " is not part of the topdirs tree\n");
-            cerr << s;
-            LOGERR(s);
-            return false;
+            allfound = false;
+            reason += "Real time monitoring directory entry " + sub +
+                " is not inside any of the indexed directory trees.\n";
         }
     }
-
     bool onegood{false};
     for (auto& dir : o_topdirs) {
         dir = path_tildexpand(dir);
         if (!dir.size() || !path_isabsolute(dir)) {
             if (dir[0] == '~') {
-                cerr << "Tilde expansion failed: " << dir << '\n';
-                LOGERR("recollindex: tilde expansion failed: " << dir << "\n");
+                reason += "Tilde expansion failed: " + dir + '\n';
             } else {
-                cerr << "Not an absolute path: " << dir << '\n';
-                LOGERR("recollindex: not an absolute path: " << dir << "\n");
+                reason += "Not an absolute path: " + dir + '\n';
             }
             return false;
         }
         if (!path_exists(dir)) {
             nonexist.push_back(dir);
+            reason += "'topdirs' (start directories) entry " + dir + " does not exist.\n";
         } else {
             onegood = true;
         }
@@ -380,9 +376,11 @@ static bool checktopdirs(RclConfig *config, vector<string>& nonexist)
     topdirs_state(o_topdirs_emptiness);
 
     // We'd like to check skippedPaths too, but these are wildcard
-    // exprs, so reasonably can't
-
-    return onegood;
+    // exprs, so reasonably can't.
+    if (!reason.empty()) {
+        reason = std::string("Errors while checking 'topdirs' (start directories):\n") + reason;
+    }
+    return allfound && onegood;
 }
 
 
@@ -711,9 +709,9 @@ int main(int argc, char *argv[])
 
     o_reexec->atexit(cleanup);
     vector<string> nonexist;
-    if (!checktopdirs(config, nonexist)) {
-        std::cerr << "topdirs not set or only contains invalid paths.\n";
-        addIdxReason("init", "topdirs not set or only contains invalid paths.");
+    if (!checktopdirs(config, nonexist, reason)) {
+        std::cerr << reason << '\n';
+        addIdxReason("init", reason);
         flushIdxReasons();
         exit(1);
     }
