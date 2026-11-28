@@ -57,6 +57,7 @@
 #include "md5.h"
 #include "idxdiags.h"
 #include "unacpp.h"
+#include "inituserconfig.h"
 
 using namespace std;
 
@@ -291,8 +292,6 @@ public:
     std::unique_ptr<SuffixStore> m_stopsuffixes;
     ///////////////////
 
-    /** Create initial user configuration */
-    bool initUserConfig();
     /** Init all ParamStale members */
     void initParamStale(ConfNull *cnf, ConfNull *mimemap);
     /** Copy from other */
@@ -332,86 +331,6 @@ bool ParamStale::needrecompute()
     return needrecomp;
 }
 
-
-static const char blurb0[] = 
-    "# The system-wide configuration files for recoll are located in:\n"
-    "#   ";
-static const char blurb1[] = 
-    "\n"
-    "# The default configuration files are commented, you should take a look\n"
-    "# at them for an explanation of what can be set (you could also take a look\n"
-    "# at the manual instead).\n"
-    "# Values set in this file will override the system-wide values for the file\n"
-    "# with the same name in the central directory. The syntax for setting\n"
-    "# values is identical.\n"
-    ;
-
-// Use uni2ascii -a K to generate these from the utf-8 strings
-// Swedish and Danish. 
-static const char swedish_ex[] = "unac_except_trans = \303\244\303\244 \303\204\303\244 \303\266\303\266 \303\226\303\266 \303\274\303\274 \303\234\303\274 \303\237ss \305\223oe \305\222oe \303\246ae \303\206ae \357\254\201fi \357\254\202fl \303\245\303\245 \303\205\303\245";
-// German:
-static const char german_ex[] = "unac_except_trans = \303\244\303\244 \303\204\303\244 \303\266\303\266 \303\226\303\266 \303\274\303\274 \303\234\303\274 \303\237ss \305\223oe \305\222oe \303\246ae \303\206ae \357\254\201fi \357\254\202fl";
-
-static std::array<const char *, 5> configfiles{
-    "recoll.conf", "mimemap", "mimeconf", "mimeview", "fields"};
-
-// Create initial user config by creating commented empty files
-bool RclConfig::Internal::initUserConfig()
-{
-    // Explanatory text
-    std::string blurb = blurb0 + path_cat(m_datadir, "examples") + blurb1;
-
-    auto direxisted = path_exists(m_confdir);
-    // Use protective 700 mode to create the top configuration
-    // directory: documents can be reconstructed from index data.
-    if (!direxisted && !path_makepath(m_confdir, 0700)) {
-        m_reason += string("mkdir(") + m_confdir + ") failed: "+ strerror(errno);
-        return false;
-    }
-
-    // Backends is handled differently. At run time, only the data from the user configuration is
-    // used, nothing comes from the shared directory. We copy the default file to the user
-    // directory. It's the only one which we recreate if absent, mostly because, otherwise, it would
-    // never have been enabled on existing config when the Joplin indexer came out.
-    std::string src = path_cat(m_datadir, {"examples", "backends"});
-    std::string dst = path_cat(m_confdir, "backends");
-    if (!path_exists(dst)) {
-        std::string reason;
-        if (!copyfile(src, dst, reason)) {
-            m_reason += std::string("Copying the backends file: ") + reason;
-            LOGERR(m_reason);
-        }
-    }
-
-    // Recreating the other optional files after the user may have removed them is ennoying, don't
-    if (direxisted)
-        return true;
-    
-    string lang = localelang();
-    for (const auto& cnff : configfiles) {
-        string dst = path_cat(m_confdir, string(cnff));
-        if (!path_exists(dst)) {
-            fstream output;
-            if (path_streamopen(dst, ios::out, output)) {
-                output << blurb << "\n";
-                if (!strcmp(cnff, "recoll.conf")) {
-                    // Add improved unac_except_trans for some languages
-                    if (lang == "se" || lang == "dk" || lang == "no" || lang == "fi") {
-                        output << swedish_ex << "\n";
-                    } else if (lang == "de") {
-                        output << german_ex << "\n";
-                    }
-                }
-            } else {
-                m_reason += string("open ") + dst + ": " + strerror(errno);
-                return false;
-            }
-        }
-    }
-
-    
-    return true;
-}
 
 void RclConfig::Internal::zeroMe() {
     m_ok = false; 
@@ -596,9 +515,8 @@ RclConfig::RclConfig(const string *argcnf)
     // files, and will copy possibly missing ones to an existing directory. The only
     // problem is that removing, e.g. backends, will be reverted on the next program exec:
     // the user needs to edit or truncate the file instead of removing it.
-    if (!m->initUserConfig())
+    if (!initUserConfig(m->m_datadir, m->m_confdir, m->m_reason))
         return;
-
 
     // This can't change once computed inside a process. It would be
     // nicer to move this to a static class initializer to avoid

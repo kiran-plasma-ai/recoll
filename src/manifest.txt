@@ -31,6 +31,8 @@ common/cstr.cpp
 common/cstr.h
 common/firstmatchline.cpp
 common/firstmatchline.h
+common/inituserconfig.cpp
+common/inituserconfig.h
 common/jasplitter.cpp
 common/jasplitter.h
 common/kosplitter.cpp

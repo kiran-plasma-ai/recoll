@@ -282,6 +282,7 @@ librecoll_sources = [
     'bincimapmime/mime-parseonlyheader.cc',
     'bincimapmime/mime-printbody.cc',
     'bincimapmime/mime.cc',
+    'common/inituserconfig.cpp',
     'common/cjksplitter.cpp',
     'common/cnsplitter.cpp',
     'common/cstr.cpp',

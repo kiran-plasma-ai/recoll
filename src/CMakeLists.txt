@@ -160,6 +160,8 @@ set(librecoll_SOURCES
     common/cjksplitter.h
     common/cnsplitter.cpp
     common/cnsplitter.h
+    common/inituserconfig.cpp
+    common/inituserconfig.h
     common/jasplitter.cpp
     common/jasplitter.h
     common/cstr.cpp

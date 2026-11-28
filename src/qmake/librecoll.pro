@@ -27,6 +27,7 @@ SOURCES += \
 ../common/cnsplitter.cpp \
 ../common/firstmatchline.cpp \
 ../common/firstmatchline.h \
+../common/inituserconfig.cpp \
 ../common/kosplitter.cpp \
 ../common/jasplitter.cpp \
 ../common/cstr.cpp \
