@@ -61,12 +61,32 @@ $headAndBody = 1;
 #
 sub xapianTag {
 	my $imgtag = shift;
-	while ( ( $tagre, $xapiantag) = each %{$tagMap} ) {
+	# NB: don't use "each" here: the iterator state is kept between
+	# calls, which would make some tags spuriously not match.
+	foreach my $tagre ( keys %{$tagMap} ) {
             if ($imgtag =~ /^$tagre$/i) {
-		return $xapiantag  ;
+		return $tagMap->{$tagre};
             }
 	}
 	return undef;
+}
+
+# Format an ExifTool tag value as a printable string. Multi-valued tags are
+# returned as arrays and some values as hashes: turn these into strings
+# instead of letting Perl display them as "ARRAY(0x...)" or "HASH(0x...)".
+#
+sub tagValueToString {
+    my $value = shift;
+    my $ref = ref($value);
+    return $value unless $ref;
+    if ($ref eq 'ARRAY') {
+        return join(", ", map { ref($_) ? "" : $_ } @{$value});
+    }
+    if ($ref eq 'HASH') {
+        return join(", ", map { "$_=" . (ref($value->{$_}) ? "" : $value->{$_}) }
+                    sort keys %{$value});
+    }
+    return "";
 }
 
 sub imgTagsToHtml {
@@ -83,18 +103,18 @@ sub imgTagsToHtml {
     return $output unless $info;
     $fields = [];
     $other = [];
-    my %hashfields = {}; # All tags and values for json output
+    my %hashfields = (); # All tags and values for json output
     $titleHtmlTag = "";
     foreach $tagname ( sort keys %{$info} ) {
 	$xapiantag = xapianTag($tagname);
 	if (defined $xapiantag ) {
 	    if ($xapiantag eq 'title') {
+                my $titleval = tagValueToString($info->{$tagname});
                 if ($titleHtmlTag) {
-                    $titleHtmlTag = $titleHtmlTag . " - $info->{$tagname}";
+                    $titleHtmlTag = $titleHtmlTag . " - $titleval";
                 } else {
-                    $titleHtmlTag = $info->{$tagname};
+                    $titleHtmlTag = $titleval;
                 }
-                $hashfields{"completeTitle"} = $titleHtmlTag;
 	    } else {
                 push @{$fields}, [ $xapiantag, $info->{$tagname} ];
             }
@@ -102,13 +122,27 @@ sub imgTagsToHtml {
 	} else {
 	    push @{$other}, [ $tagname, $info->{$tagname} ];
 	}
-        if (! ($info->{$tagname} =~ "^SCALAR\\(|HASH\\(")) {
-            $hashfields{$tagname} = $info->{$tagname};
+        my $tagval = $info->{$tagname};
+        if (ref($tagval) eq 'ARRAY' || ref($tagval) eq 'HASH') {
+            # List-type tag (e.g. Keywords): join the values
+            $hashfields{$tagname} = tagValueToString($tagval);
+        } elsif (!ref($tagval)) {
+            $hashfields{$tagname} = $tagval;
         }
+        # SCALAR refs have no plain value representation: skip them
     }
     if ($opts{"json"}) {
-        use JSON;
-        my $json = JSON->new->allow_nonref;
+        # Do a runtime load, falling back to the core JSON::PP module.
+        my $jsonclass = "JSON";
+        eval { require JSON; 1 } or do {
+            $jsonclass = "JSON::PP";
+            eval { require JSON::PP; 1 } or do {
+                print "RECFILTERROR HELPERNOTFOUND Perl::JSON\n";
+                print STDERR "RECFILTERROR HELPERNOTFOUND Perl::JSON\n";
+                exit(1);
+            };
+        };
+        my $json = $jsonclass->new->allow_nonref;
         $output = $json->encode(\%hashfields);
     } else {
         $output = "<html>\n<head>\n";
@@ -119,12 +153,14 @@ sub imgTagsToHtml {
             "<meta http-equiv=\"Content-Type\" content=\"text/html;charset=UTF-8\">\n";
         foreach $tagpair ( @{$fields} ) {
             ($tagname, $value) = @{$tagpair};
-            $output = $output . "<meta name=\"$tagname\" content=\"$value\">\n";
+            $output = $output . "<meta name=\"$tagname\" content=\"" .
+                tagValueToString($value) . "\">\n";
         }
         $output = $output . "</head><body>\n";
         foreach $tagpair (@{$other} ) {
             ($tagname, $value) = @{$tagpair};
-            $output = $output . sprintf("%30s : %s<br>\n", $tagname, $value);
+            $output = $output . sprintf("%30s : %s<br>\n", $tagname,
+                                        tagValueToString($value));
         }
         $output = $output . "</body>\n</html>\n";
     }
