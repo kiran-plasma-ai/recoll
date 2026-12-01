@@ -277,7 +277,11 @@ copyaspell()
     mkdir -p $DEST_BIN || exit 1
     mkdir -p $DEST_LIBDATA || exit 1
 
-    chkcp $ASPELL/build/aspell/${QTA}/${qtsdir}/aspell.exe $DEST_BIN
+    # The mingw build can grok non-ASCII paths thanks to mingw32 magic
+    # (does not work with mingw64 or ucrt64), so that's what we use
+    # instead of the msvc build, which works fine otherwise.
+#    chkcp $ASPELL/build/aspell/${QTA}/${qtsdir}/aspell.exe $DEST_BIN
+    chkcp $ASPELL/aspell.exe $DEST_BIN
     cp $ASPELL/data/* $DEST_LIBDATA || exit 1
     cp -rp $ASPELLDICT/* $DEST_LIBDATA || exit 1
     # Not sure that this is actually needed
