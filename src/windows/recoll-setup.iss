@@ -2,8 +2,7 @@
 ; SEE THE DOCUMENTATION FOR DETAILS ON CREATING INNO SETUP SCRIPT FILES!
 
 #define MyAppName "Recoll"
-#define MyAppVersion "1.44.0-20260627-qt_6_8_2-fb9a2e63"
-; #define MyAppVersion "1.43.17-20260515-qt_5_15_2-64cd8580"
+#define MyAppVersion "1.46.1-20261127-qt_6_8_2-d921474b"
 #define MyAppPublisher "Recoll.org"
 #define MyAppURL "http://www.recoll.org"
 #define MyAppExeName "recoll.exe"
@@ -44,8 +43,6 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-; VC++ redistributable runtime. Extracted by VC2017RedistNeedsInstall(), if needed.
-Source: "D:\install\recoll\Share\dist\VC_redist.x64.exe"; DestDir: {tmp}; Flags: dontcopy
 ; NOTE: Don't use "Flags: ignoreversion" on any shared system files
 Source: "D:\install\recoll\recoll.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "D:\install\recoll\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

@@ -2,7 +2,7 @@
    overriden in the c++ code by ifdefs _WIN32 anyway  */
 
 /* Aspell program parameter to findFilter(). */
-#define ASPELL_PROG "aspell-installed/mingw32/bin/aspell"
+#define ASPELL_PROG "aspell-installed/bin/aspell"
 
 /* Use libmagic */
 #define ENABLE_LIBMAGIC 1

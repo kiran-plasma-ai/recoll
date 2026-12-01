@@ -24,6 +24,7 @@ windows {
     #QCBUILDLOC = Desktop_Qt_6_7_3_MSVC2019_64bit
     QCBUILDLOC = Desktop_Qt_6_8_2_MSVC2022_64bit
     RECOLLDEPS = $$PWD/../../../recolldeps/msvc
+    DEFINES += _CRT_NONSTDC_NO_WARNINGS
     SOURCES += ../windows/getopt.cc
     PRE_TARGETDEPS = \
       $$PWD/../qmake/build/librecoll/$$QCBUILDLOC-Release/release/recoll.lib

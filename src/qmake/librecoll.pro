@@ -150,6 +150,7 @@ windows {
     RECOLLDEPS = ../../../recolldeps
     CONFIG += staticlib
     DEFINES += USING_STATIC_LIBICONV
+    DEFINES += _CRT_NONSTDC_NO_WARNINGS
 
     INCLUDEPATH += ../windows \
       $$RECOLLDEPS/msvc/xapian-core/include \

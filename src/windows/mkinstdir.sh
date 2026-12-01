@@ -50,10 +50,8 @@ QTBIN=C:/Qt/6.8.2/msvc2022_64/bin
 MINGWBIN=${RCLDEPS}/gcclibs
 
 # We use the mingw-compiled aspell program for building the dict
-ASPELL=${RCLDEPS}/aspell-0.60.7/aspell-installed
-# We use an msvc-built aspell lib for supporting a python extension used by the suggestion script
-LIBASPELL=${RCLDEPS}/msvc/aspell-0.60.7/
-
+ASPELLDICT=$RCLDEPS/aspell-en-dict
+ASPELL=${RCLDEPS}/aspell
 
 RCLW=$RCL/
 GUIBIN=$RCL/qtgui/build/${QTAG}/${qtsdir}/recoll.exe
@@ -64,7 +62,7 @@ XAPC=$RCLW/qmake/build/xapian-check/${QTA}/${qtsdir}/xapian-check.exe
 # Embedded Python version and tree
 PYTHONMINOR=12
 PYTHON=${RCLDEPS}python-3.12.4-embed-amd64
-UNRTF=${RCLDEPS}unrtf-0.21.12
+UNRTF=${RCLDEPS}unrtf-0.21.14
 ANTIWORD=${RCLDEPS}antiword
 ICONVDLL=/c/msys64/usr/bin/msys-iconv-2.dll
 MSYSDLL=/c/msys64/usr/bin/msys-2.0.dll
@@ -138,15 +136,16 @@ copyrecoll()
     chkcp $LIBXSLT $DESTDIR
 
     chkcp $RCL/COPYING                  $DESTDIR/COPYING.txt
-    chkcp $RCL/doc/user/usermanual.html $DESTDIR/Share/doc
-    chkcp $RCL/doc/user/docbook-xsl.css $DESTDIR/Share/doc
+    DESTDOC=$DESTDIR/Share/doc
+    chkcp $RCL/doc/user/usermanual.html $DESTDOC
+    chkcp $RCL/doc/user/docbook-xsl.css $DESTDOC
     for lang in ru zh_CN; do
-        mkdir $RCL/doc/user/$lang
-        chkcp $RCL/doc/user/$lang/usermanual.html $DESTDIR/Share/doc/$lang/
-        chkcp $RCL/doc/user/$lang/docbook-xsl.css $DESTDIR/Share/doc/$lang/
+        mkdir $DESTDOC/$lang
+        chkcp $RCL/doc/user/$lang/usermanual.html $DESTDOC/$lang/
+        chkcp $RCL/doc/user/$lang/docbook-xsl.css $DESTDOC/$lang/
     done
-    mkdir -p $DESTDIR/Share/doc/webhelp
-    rsync -av $RCL/doc/user/webhelp/docs/* $DESTDIR/Share/doc/webhelp || exit 1
+    mkdir -p $DESTDOC/webhelp
+    rsync -av $RCL/doc/user/webhelp/docs/* $DESTDOC/webhelp || exit 1
     chkcp $RCL/sampleconf/fields          $DESTDIR/Share/examples
     chkcp $RCL/sampleconf/fragment-buttons.xml  $DESTDIR/Share/examples
     chkcp $RCL/sampleconf/fragment-buttons-fr.xml  $DESTDIR/Share/examples
@@ -272,14 +271,18 @@ copymagic()
 copyaspell()
 {
     DEST=$FILTERS
-    cp -rp $ASPELL $DEST || fatal "can't copy $ASPELL"
-    DEST=$DEST/aspell-installed/mingw32/bin
-    # Check that we do have an aspell.exe.
-    chkcp $ASPELL/mingw32/bin/aspell.exe $DEST
-    chkcp $MINGWBIN/libgcc_s_dw2-1.dll $DEST
-    chkcp $MINGWBIN/libstdc++-6.dll $DEST
-    chkcp $MINGWBIN/libwinpthread-1.dll $DEST
+    DEST_BIN=$DEST/aspell-installed/bin
+    DEST_LIB=$DEST/aspell-installed/lib
+    DEST_LIBDATA=$DEST/aspell-installed/lib/aspell-0.60
+    mkdir -p $DEST_BIN || exit 1
+    mkdir -p $DEST_LIBDATA || exit 1
 
+    chkcp $ASPELL/build/aspell/${QTA}/${qtsdir}/aspell.exe $DEST_BIN
+    cp $ASPELL/data/* $DEST_LIBDATA || exit 1
+    cp -rp $ASPELLDICT/* $DEST_LIBDATA || exit 1
+    # Not sure that this is actually needed
+    cp $ASPELL/modules/filter/modes/* $DEST_LIBDATA 
+    
     # Build and install the Python aspell expansion. We use the normal
     # Python install as the embedded one does not have the build files
     # (.h etc.).
@@ -287,7 +290,7 @@ copyaspell()
     "/c/Program Files/Python3${PYTHONMINOR}/python" setup-win.py bdist_wheel || exit 1
     PYASPDIST=dist/aspell_python_py3-1.15-cp3${PYTHONMINOR}-cp3${PYTHONMINOR}-win_amd64.whl
     ${DESTDIR}/Share/filters/python/python -m pip install --no-user ${PYASPDIST} || exit 1
-    chkcp $LIBASPELL/build/libaspell/${QTA}/${qtsdir}/aspell.dll \
+    chkcp $ASPELL/build/libaspell/${QTA}/${qtsdir}/aspell.dll \
           ${DESTDIR}/Share/filters/python/lib/site-packages
     popd
 }

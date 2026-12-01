@@ -51,7 +51,7 @@ library_dirs = [
 
 libraries =  ["recoll", "libmagic", "libregex", "libxml2_a", "libxslt_a",
               "libxapian", "iconv", "zlib",
-              "rpcrt4", "ws2_32", "shlwapi", "shell32",
+              "Pathcch", "rpcrt4", "ws2_32", "shlwapi", "shell32",
               "psapi", "user32", "kernel32"
 ]
 

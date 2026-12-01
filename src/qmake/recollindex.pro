@@ -40,6 +40,8 @@ windows {
     QCBUILDLOC = Desktop_Qt_6_8_2_MSVC2022_64bit
     RECOLLDEPS = $$PWD/../../../recolldeps/msvc
     DEFINES += USING_STATIC_LIBICONV
+    #DEFINES += _CRT_SECURE_NO_WARNINGS
+    DEFINES += _CRT_NONSTDC_NO_WARNINGS
     PRE_TARGETDEPS = \
       $$PWD/build/librecoll/$$QCBUILDLOC-Release/release/recoll.lib
     LIBS += \
