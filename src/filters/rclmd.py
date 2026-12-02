@@ -25,9 +25,10 @@
 import os
 import re
 import sys
+from datetime import datetime
+
 import rclexecm  # For communicating with recoll
 from rclbasehandler import RclBaseHandler
-from datetime import datetime
 
 # If we don't find the yaml package, just treat the file as text, this is better than not indexing
 # it
@@ -35,7 +36,7 @@ _have_yaml = False
 try:
     import yaml
     _have_yaml = True
-except:
+except ImportError:
     pass
 
 ####
@@ -87,10 +88,10 @@ def get_file_times(file_path):
 
 class MDhandler(RclBaseHandler):
     def __init__(self, em):
-        super(MDhandler, self).__init__(em)
+        super().__init__(em)
 
         self.RCLMD_CREATED = os.environ.get("RCLMD_CREATED", None)
-        self.RCLMD_MODIFIED = os.environ.get("RCLMD_CREATED", None)
+        self.RCLMD_MODIFIED = os.environ.get("RCLMD_MODIFIED", None)
         self.RCLMD_DATEFORMAT = os.environ.get("RCLMD_DATEFORMAT", None)
 
     def parse_md_file(self, text_content):
@@ -102,7 +103,16 @@ class MDhandler(RclBaseHandler):
             end = text_content.find("---", 3)
             if end != -1:
                 yaml_content = text_content[3:end].strip()
-                frontmatter = yaml.safe_load(yaml_content)
+                try:
+                    frontmatter = yaml.safe_load(yaml_content)
+                except yaml.YAMLError:
+                    # Malformed front matter must not make the document
+                    # unindexable: index the raw text instead of losing it.
+                    return {}, text_content
+                if not isinstance(frontmatter, dict):
+                    # Valid YAML, but not a mapping (list, scalar, ...):
+                    # treat it as "no metadata".
+                    frontmatter = {}
                 body_content = text_content[
                     end + 3 :
                 ].strip()  # Get the content after the front matter
@@ -112,12 +122,23 @@ class MDhandler(RclBaseHandler):
     def extract_tags(self, frontmatter):
         """Extract tags from the YAML front matter."""
         stripped_tags = []
-        if "tags" in frontmatter:
+        if isinstance(frontmatter, dict) and "tags" in frontmatter:
             tags = frontmatter["tags"]
-            if tags is not None:
-                stripped_tags = [
-                    tag.lstrip("#") for tag in frontmatter["tags"]
-                ]  # Remove leading '#' if present
+            if tags is None:
+                return []
+            # A single scalar tag is not a list. YAML also parses unquoted
+            # numeric tags (e.g. tags: [56, 58]) as integers.
+            if isinstance(tags, str) or not isinstance(
+                tags, (list, tuple, set)
+            ):
+                tags = [tags]
+            for tag in tags:
+                if tag is None:
+                    continue
+                # Remove any leading '#' after stringifying.
+                tag = str(tag).strip().lstrip("#").strip()
+                if tag:
+                    stripped_tags.append(tag)
         return stripped_tags
 
     def html_text(self, filename):
@@ -155,7 +176,7 @@ class MDhandler(RclBaseHandler):
 
         # self.em.log(f"Content:\n{content}")
         # Convert content to string (assuming UTF-8 encoding)
-        text_content = content.decode("utf-8")
+        text_content = content.decode("utf-8", "replace")
 
         # Parse the front matter and get the body content
         frontmatter, body_content = self.parse_md_file(text_content)
@@ -164,7 +185,7 @@ class MDhandler(RclBaseHandler):
         created = None
         modified = None
         # Process frontmatter
-        if frontmatter is not {}:
+        if frontmatter:
             # If the datetime format is provided
             if self.RCLMD_DATEFORMAT:
                 if self.RCLMD_CREATED and "created" in frontmatter:
@@ -179,7 +200,7 @@ class MDhandler(RclBaseHandler):
                     date_obj = datetime.strptime(
                         frontmatter[self.RCLMD_MODIFIED], date_format
                     )
-                    created = str(round(date_obj.timestamp()))
+                    modified = str(round(date_obj.timestamp()))
 
             # Extract tags from the front matter
             tags = self.extract_tags(frontmatter)
@@ -199,9 +220,11 @@ class MDhandler(RclBaseHandler):
         # Fallback case when the creation and modification time could not be determined from the
         # frontmatter
         if created is None or modified is None:
-            modified_from_file, changed_from_file, created_from_file = get_file_times(
-                filename
-            )
+            (
+                modified_from_file,
+                _changed_from_file,
+                created_from_file,
+            ) = get_file_times(filename)
             if created is None:
                 created = created_from_file
             if modified is None:
