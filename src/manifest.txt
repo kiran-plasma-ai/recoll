@@ -72,6 +72,7 @@ doc/man/recoll.1
 doc/man/recoll.conf.5
 doc/man/recoll.conf.5-header
 doc/man/recoll.conf.5-trailer
+doc/man/recoll-json.1
 doc/man/recollindex.1
 doc/man/recollq.1
 doc/man/xadump.1
@@ -643,6 +644,7 @@ rcldb/xmacros.h
 rclgrep/
 rclgrep/meson.build
 rclgrep/rclgrep.cpp
+recoll-json
 sampleconf/
 sampleconf/backends
 sampleconf/fields

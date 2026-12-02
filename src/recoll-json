@@ -1,0 +1,547 @@
+#!/usr/bin/env python3
+"""Machine-readable JSON interface to a Recoll index.
+
+Installed as `recoll-json` by the Recoll build. It uses the installed Recoll
+Python module and emits stable, versioned JSON for agents and scripts:
+
+    recoll-json -c ~/.recoll search "query" [--limit N] [--snippets N]
+    recoll-json -c ~/.recoll get UDI [--max-bytes N]
+    recoll-json -c ~/.recoll passage UDI [--offset N] [--length N]
+
+Stemming defaults to the index's `indexstemminglanguages`, matching the GUI
+"ALL" setting. Pass `--stemlang ""` to disable it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import os
+import re
+import shutil
+import sys
+import time
+from datetime import datetime, timezone
+from urllib.parse import unquote, urlparse
+
+try:
+    from recoll import recoll
+except ImportError:  # package split or bindings not installed
+    sys.stderr.write(
+        "recoll-json: the Recoll Python module is not installed "
+        "(build with python-module=true)\n"
+    )
+    sys.exit(1)
+
+SCHEMA_VERSION = "1"
+TAG_RE = re.compile(r"<[^>]+>")
+WS_RE = re.compile(r"\s+")
+TOKENS_PER_CHAR = 0.25  # rough estimate only, language-dependent
+
+
+class FacadeError(Exception):
+    """Invalid arguments or a Recoll failure."""
+
+
+# ---------------------------------------------------------------- helpers
+def clean_snippet(text):
+    """Strip Recoll highlight tags and collapse whitespace."""
+    # Tags become spaces so adjacent spans do not join words.
+    return WS_RE.sub(" ", html.unescape(TAG_RE.sub(" ", text))).strip()
+
+
+def file_path(url):
+    if not url:
+        return None
+    if url.startswith("file://"):
+        return unquote(urlparse(url).path)
+    return None
+
+
+def timestamp(value):
+    """Convert a Recoll time string to {"unix", "iso"} or None."""
+    if value in (None, ""):
+        return None
+    try:
+        unix = int(value)
+    except (TypeError, ValueError):
+        return None
+    try:
+        iso = datetime.fromtimestamp(
+            unix, timezone.utc  # noqa: UP017
+        ).isoformat()
+    except (OverflowError, OSError, ValueError):
+        iso = None
+    return {"unix": unix, "iso": iso}
+
+
+def int_or_none(value):
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def normalize_udi(udi):
+    """Accept a UDI ("path|"), a file URL, or a plain path."""
+    if not isinstance(udi, str) or not udi.strip():
+        raise FacadeError("udi must be a non-empty string")
+    udi = udi.strip()
+    if udi.startswith("file://"):
+        path = file_path(udi)
+        if not path:
+            raise FacadeError(f"cannot parse file URL: {udi}")
+        return path + "|"
+    if "|" in udi:
+        # Already a Recoll UDI (possibly with a subdocument path).
+        return udi
+    return udi + "|"
+
+
+def resolve_roots(allow_roots):
+    if not allow_roots:
+        return None
+    roots = []
+    for root in allow_roots:
+        if root:
+            roots.append(os.path.realpath(os.path.expanduser(root)))
+    return roots or None
+
+
+def path_allowed(path, roots):
+    if roots is None:
+        return True
+    if not path:
+        return False
+    real = os.path.realpath(path)
+    for root in roots:
+        try:
+            if os.path.commonpath([real, root]) == root:
+                return True
+        except ValueError:
+            continue
+    return False
+
+
+def connect(confdir=None):
+    try:
+        return recoll.connect(confdir=confdir)
+    except Exception as exc:  # noqa: BLE001 - binding error type varies
+        where = confdir or os.environ.get("RECOLL_CONFDIR") or "~/.recoll"
+        raise FacadeError(f"cannot open Recoll index at {where}: {exc}")
+
+
+def rclconfig_module():
+    """Import Recoll's rclconfig helper, or return None."""
+    try:
+        import rclconfig
+
+        return rclconfig
+    except ImportError:
+        pass
+    candidates = []
+    indexer = shutil.which("recollindex")
+    if indexer:
+        candidates.append(
+            os.path.normpath(
+                os.path.join(
+                    os.path.dirname(indexer), "..", "share", "recoll", "filters"
+                )
+            )
+        )
+    candidates += [
+        "/usr/share/recoll/filters",
+        "/usr/local/share/recoll/filters",
+    ]
+    for path in candidates:
+        if not os.path.isdir(path):
+            continue
+        sys.path.insert(0, path)
+        try:
+            import rclconfig as module
+
+            return module
+        except ImportError:
+            continue
+        finally:
+            sys.path.remove(path)
+    return None
+
+
+def index_stemlang(confdir=None):
+    """Return the index's configured stemming languages, or ""."""
+    module = rclconfig_module()
+    if module is None:
+        return ""
+    try:
+        conf = module.RclConfig(argcnf=confdir or "")
+        return conf.getConfParam("indexstemminglanguages") or ""
+    except Exception:  # noqa: BLE001 - config errors must not break search
+        return ""
+
+
+def doc_record(doc, rank, snippets, roots):
+    url = getattr(doc, "url", None)
+    path = file_path(url)
+    if path is not None and not path_allowed(path, roots):
+        return None
+
+    record = {
+        "rank": rank,
+        "udi": getattr(doc, "rcludi", None) or url,
+        "url": url,
+        "path": path,
+        "filename": getattr(doc, "filename", None),
+        "title": getattr(doc, "title", None),
+        "mime": getattr(doc, "mtype", None),
+        "mtime": timestamp(getattr(doc, "mtime", None)),
+        "size": int_or_none(
+            getattr(doc, "dbytes", None) or getattr(doc, "fbytes", None)
+        ),
+        "relevancy": getattr(doc, "relevancyrating", None),
+    }
+
+    clean = []
+    seen = set()
+    for snippet in snippets or []:
+        page = None
+        term = None
+        text = snippet
+        if isinstance(snippet, (tuple, list)):
+            if len(snippet) >= 3:
+                page, term, text = snippet[0], snippet[1], snippet[2]
+            else:
+                text = snippet[-1]
+        item = {"text": clean_snippet(str(text))}
+        if page is not None:
+            item["page"] = page
+        if term:
+            item["term"] = str(term)
+        if item["text"] and item["text"] not in seen:
+            seen.add(item["text"])
+            clean.append(item)
+    if clean:
+        record["snippets"] = clean
+    return record
+
+
+# ---------------------------------------------------------------- queries
+def search(
+    query,
+    *,
+    confdir=None,
+    limit=5,
+    offset=0,
+    snippets=2,
+    ctx_words=12,
+    full_text=False,
+    max_bytes=0,
+    stemlang=None,
+    allow_roots=None,
+):
+    """Run a Recoll query and return a JSON-safe payload."""
+    if not isinstance(query, str) or not query.strip():
+        raise FacadeError("query must be a non-empty string")
+    if limit < 1:
+        raise FacadeError("limit must be >= 1")
+    if offset < 0:
+        raise FacadeError("offset must be >= 0")
+    if snippets < 0:
+        raise FacadeError("snippets must be >= 0")
+    if max_bytes < 0:
+        raise FacadeError("max_bytes must be >= 0")
+
+    roots = resolve_roots(allow_roots)
+    db = connect(confdir)
+    query_object = db.query()
+    started = time.perf_counter()
+    try:
+        if stemlang is None:
+            stemlang = index_stemlang(confdir)
+        if stemlang:
+            query_object.execute(
+                query,
+                fetchtext=full_text,
+                stemming=1,
+                stemlang=stemlang,
+            )
+        else:
+            # Avoid the binding's hardcoded English stemmer.
+            query_object.execute(query, stemming=0, fetchtext=full_text)
+    except Exception as exc:
+        raise FacadeError(f"query failed: {exc}") from exc
+
+    results = []
+    filtered = 0
+    seen = 0
+    while True:
+        doc = query_object.next()
+        if doc is None:
+            break
+        if seen < offset:
+            seen += 1
+            continue
+        seen += 1
+
+        found = []
+        if snippets:
+            try:
+                found = query_object.getsnippets(
+                    doc, maxoccs=snippets, ctxwords=ctx_words
+                )
+            except Exception:  # noqa: BLE001 - snippets are optional
+                found = []
+        record = doc_record(doc, seen, found, roots)
+        if record is None:
+            filtered += 1
+            continue
+        if full_text:
+            text = doc.text or ""
+            if max_bytes and len(text.encode("utf-8")) > max_bytes:
+                text = text.encode("utf-8")[:max_bytes].decode(
+                    "utf-8", "replace"
+                )
+                record["truncated"] = True
+            record["text"] = text
+        source = record.get("text") or " ".join(
+            item["text"] for item in record.get("snippets", [])
+        )
+        record["tokens_est"] = int(len(source) * TOKENS_PER_CHAR)
+        results.append(record)
+        if len(results) >= limit:
+            break
+
+    return {
+        "ok": True,
+        "schema_version": SCHEMA_VERSION,
+        "query": query,
+        "confdir": confdir,
+        "count": len(results),
+        "total_estimate": getattr(query_object, "rowcount", None),
+        "offset": offset,
+        "filtered_out": filtered,
+        "latency_ms": round((time.perf_counter() - started) * 1000, 2),
+        "results": results,
+    }
+
+
+def get_document(udi, *, confdir=None, max_bytes=0, allow_roots=None):
+    """Fetch one document by UDI, file URL or path."""
+    if max_bytes < 0:
+        raise FacadeError("max_bytes must be >= 0")
+    normalized = normalize_udi(udi)
+    roots = resolve_roots(allow_roots)
+    db = connect(confdir)
+    try:
+        doc = db.getDoc(normalized)
+    except Exception as exc:
+        raise FacadeError(f"cannot fetch {normalized}: {exc}") from exc
+    # The binding returns an empty Doc (not None) for an unknown UDI.
+    if doc is None or not getattr(doc, "url", None):
+        raise FacadeError(f"document not found: {normalized}")
+
+    url = getattr(doc, "url", None)
+    path = file_path(url)
+    if not path_allowed(path, roots):
+        raise FacadeError(f"document is outside allowed roots: {path}")
+
+    text = doc.text or ""
+    truncated = False
+    if max_bytes and len(text.encode("utf-8")) > max_bytes:
+        text = text.encode("utf-8")[:max_bytes].decode("utf-8", "replace")
+        truncated = True
+    return {
+        "ok": True,
+        "schema_version": SCHEMA_VERSION,
+        "udi": getattr(doc, "rcludi", None) or normalized,
+        "url": url,
+        "path": path,
+        "filename": getattr(doc, "filename", None),
+        "title": getattr(doc, "title", None),
+        "mime": getattr(doc, "mtype", None),
+        "mtime": timestamp(getattr(doc, "mtime", None)),
+        "size": int_or_none(
+            getattr(doc, "dbytes", None) or getattr(doc, "fbytes", None)
+        ),
+        "truncated": truncated,
+        "tokens_est": int(len(text) * TOKENS_PER_CHAR),
+        "text": text,
+    }
+
+
+def get_passage(udi, *, confdir=None, offset=0, length=2000, allow_roots=None):
+    """Return a byte-addressed slice of extracted text."""
+    if offset < 0 or length < 1:
+        raise FacadeError("offset must be >= 0 and length must be >= 1")
+    normalized = normalize_udi(udi)
+    roots = resolve_roots(allow_roots)
+    db = connect(confdir)
+    try:
+        doc = db.getDoc(normalized)
+    except Exception as exc:
+        raise FacadeError(f"cannot fetch {normalized}: {exc}") from exc
+    if doc is None or not getattr(doc, "url", None):
+        raise FacadeError(f"document not found: {normalized}")
+
+    url = getattr(doc, "url", None)
+    path = file_path(url)
+    if not path_allowed(path, roots):
+        raise FacadeError(f"document is outside allowed roots: {path}")
+
+    raw = (doc.text or "").encode("utf-8")
+    start = min(offset, len(raw))
+    end = min(start + length, len(raw))
+    # Never return half a UTF-8 sequence at either boundary.
+    while start < end and (raw[start] & 0xC0) == 0x80:
+        start += 1
+    while end > start and end < len(raw) and (raw[end] & 0xC0) == 0x80:
+        end -= 1
+    chunk = raw[start:end]
+    return {
+        "ok": True,
+        "schema_version": SCHEMA_VERSION,
+        "udi": getattr(doc, "rcludi", None) or normalized,
+        "url": url,
+        "path": path,
+        "title": getattr(doc, "title", None),
+        "offset": start,
+        "length": len(chunk),
+        "total_bytes": len(raw),
+        "truncated": end < len(raw),
+        "text": chunk.decode("utf-8", "replace"),
+    }
+
+
+# ---------------------------------------------------------------- CLI
+def emit(payload, compact):
+    if compact:
+        json.dump(payload, sys.stdout, ensure_ascii=False, separators=(",", ":"))
+    else:
+        json.dump(payload, sys.stdout, ensure_ascii=False, indent=2)
+    sys.stdout.write("\n")
+
+
+def make_parser():
+    ap = argparse.ArgumentParser(
+        prog="recoll-json",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    ap.add_argument("-c", "--confdir", default=None)
+    sub = ap.add_subparsers(dest="command", required=True)
+
+    def common(sp):
+        sp.add_argument(
+            "-c", "--confdir", default=argparse.SUPPRESS,
+            help="Recoll config directory (default: RECOLL_CONFDIR or ~/.recoll)",
+        )
+        sp.add_argument(
+            "--allow-root", action="append", default=None, metavar="DIR",
+            help="only return documents under DIR (repeatable)",
+        )
+        sp.add_argument(
+            "--compact", action="store_true",
+            help="emit compact JSON (fewer tokens)",
+        )
+
+    sp = sub.add_parser("search", help="search the index")
+    common(sp)
+    sp.add_argument("query")
+    sp.add_argument("-n", "--limit", type=int, default=5)
+    sp.add_argument("--offset", type=int, default=0)
+    sp.add_argument("--snippets", type=int, default=2,
+                    help="snippets per document (0 disables)")
+    sp.add_argument("--ctx", type=int, default=12,
+                    help="context words per snippet")
+    sp.add_argument("--full", "--full-text", action="store_true",
+                    dest="full_text", help="include full document text")
+    sp.add_argument("--max-bytes", type=int, default=0)
+    sp.add_argument(
+        "-s", "--stemlang", default=None,
+        help="stemming language(s); default: indexstemminglanguages. "
+             "Pass '' to disable stemming.",
+    )
+    sp.set_defaults(func=cmd_search)
+
+    gp = sub.add_parser("get", help="fetch one document")
+    common(gp)
+    gp.add_argument("udi")
+    gp.add_argument("--max-bytes", type=int, default=0)
+    gp.set_defaults(func=cmd_get)
+
+    pp = sub.add_parser("passage", help="fetch a byte range of a document")
+    common(pp)
+    pp.add_argument("udi")
+    pp.add_argument("--offset", type=int, default=0)
+    pp.add_argument("--length", type=int, default=2000)
+    pp.set_defaults(func=cmd_passage)
+    return ap
+
+
+def cmd_search(args):
+    emit(
+        search(
+            args.query,
+            confdir=getattr(args, "confdir", None),
+            limit=args.limit,
+            offset=args.offset,
+            snippets=args.snippets,
+            ctx_words=args.ctx,
+            full_text=args.full_text,
+            max_bytes=args.max_bytes,
+            stemlang=args.stemlang,
+            allow_roots=args.allow_root,
+        ),
+        args.compact,
+    )
+    return 0
+
+
+def cmd_get(args):
+    emit(
+        get_document(
+            args.udi,
+            confdir=getattr(args, "confdir", None),
+            max_bytes=args.max_bytes,
+            allow_roots=args.allow_root,
+        ),
+        args.compact,
+    )
+    return 0
+
+
+def cmd_passage(args):
+    emit(
+        get_passage(
+            args.udi,
+            confdir=getattr(args, "confdir", None),
+            offset=args.offset,
+            length=args.length,
+            allow_roots=args.allow_root,
+        ),
+        args.compact,
+    )
+    return 0
+
+
+def main(argv=None):
+    parser = make_parser()
+    args = parser.parse_args(argv)
+    try:
+        return args.func(args)
+    except FacadeError as exc:
+        emit(
+            {
+                "ok": False,
+                "schema_version": SCHEMA_VERSION,
+                "error": {"message": str(exc)},
+            },
+            True,
+        )
+        sys.stderr.write(f"recoll-json: {exc}\n")
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

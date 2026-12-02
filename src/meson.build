@@ -499,6 +499,15 @@ if get_option('recollq')
     manfiles += 'doc/man/recollq.1'
 endif
 
+# Python JSON facade for scripts and LLM/agent use. It depends on the
+# Recoll Python module; the script reports a clear error if it is missing.
+install_data(
+    'recoll-json',
+    install_dir: get_option('bindir'),
+    install_mode: 'rwxr-xr-x',
+)
+manfiles += 'doc/man/recoll-json.1'
+
 ############# Xadump
 if get_option('xadump')
 

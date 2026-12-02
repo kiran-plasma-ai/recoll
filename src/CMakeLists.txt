@@ -683,6 +683,9 @@ if (LINUX)
         LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     )
 
+    install(PROGRAMS recoll-json
+        DESTINATION ${CMAKE_INSTALL_BINDIR})
+
     install(FILES desktop/recoll-searchgui.desktop
         DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
     install(FILES desktop/org.recoll.recoll.appdata.xml

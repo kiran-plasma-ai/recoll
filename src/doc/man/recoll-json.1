@@ -1,0 +1,90 @@
+.TH RECOLL-JSON 1 "2026-12-02" "Recoll" "User Commands"
+.SH NAME
+recoll\-json \- machine-readable JSON interface to a Recoll index
+.SH SYNOPSIS
+.B recoll\-json
+[\-c \fICONFDIR\fR] \fBsearch\fR \fIQUERY\fR [options]
+.br
+.B recoll\-json
+[\-c \fICONFDIR\fR] \fBget\fR \fIUDI\fR [options]
+.br
+.B recoll\-json
+[\-c \fICONFDIR\fR] \fBpassage\fR \fIUDI\fR [options]
+.SH DESCRIPTION
+.B recoll\-json
+runs Recoll queries through the Recoll Python module and writes stable,
+versioned JSON to standard output.  It is intended for scripts and for
+LLM/agent integrations which would otherwise have to parse the
+human-oriented output of
+.BR recollq (1).
+.PP
+The output object always contains
+.I ok
+and
+.I schema_version.
+Successful searches return a
+.I results
+array with absolute ranks, UDI, URL, path, title, MIME type, modification
+time, size, snippets and a rough token estimate.
+.SH OPTIONS
+.TP
+.BI \-c " CONFDIR"
+Recoll configuration directory.  May be given before or after the
+subcommand.  Defaults to
+.BR RECOLL_CONFDIR
+or
+.IR ~/.recoll .
+.TP
+.BI \-\-allow\-root " DIR"
+Only return documents under
+.IR DIR .
+May be repeated.
+.TP
+.B \-\-compact
+Emit compact JSON on a single line.
+.SS search options
+.TP
+.BI \-n ", \-\-limit " N
+Maximum number of results (default 5).
+.TP
+.BI \-\-offset " N"
+Skip the first N results.
+.TP
+.BI \-\-snippets " N"
+Snippets per document (default 2; 0 disables).
+.TP
+.BI \-\-ctx " N"
+Context words per snippet (default 12).
+.TP
+.B \-\-full
+Include full document text in each result.
+.TP
+.BI \-\-max\-bytes " N"
+Truncate included text to N bytes.
+.TP
+.BI \-s ", \-\-stemlang " LANG
+Stemming language(s).  Defaults to the index
+.I indexstemminglanguages
+setting.  An empty string disables stemming.
+.SS get options
+.TP
+.BI \-\-max\-bytes " N"
+Truncate the returned text to N bytes.
+.SS passage options
+.TP
+.BI \-\-offset " N"
+Byte offset into the extracted text (default 0).
+.TP
+.BI \-\-length " N"
+Number of bytes to return (default 2000).
+.SH EXIT STATUS
+0 on success and 1 on an error.  Errors are also written as a JSON object
+with
+.I ok
+set to false.
+.SH SEE ALSO
+.BR recoll (1),
+.BR recollq (1),
+.BR recollindex (1)
+.SH AUTHOR
+Recoll JSON facade, distributed with Recoll.
