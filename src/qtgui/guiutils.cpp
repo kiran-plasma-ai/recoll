@@ -236,7 +236,11 @@ void rwSettings(bool writing)
     SETTING_RW(prefs.darkMode, "/Recoll/prefs/darkMode", Bool, 0);
     SETTING_RW(prefs.qssFile, "/Recoll/prefs/stylesheet", String, "");
     SETTING_RW(prefs.snipCssFile, "/Recoll/prefs/snippets/cssfile", String, "");
-    SETTING_RW(prefs.queryStemLang, "/Recoll/prefs/query/stemLang", String, "english");
+    // Use the languages configured for the index by default. This is what
+    // the "ALL" menu entry means. Hardcoding "english" silently applied the
+    // English stemmer to non-English indexes (e.g. Hungarian), which does
+    // not help recall and can only add noise.
+    SETTING_RW(prefs.queryStemLang, "/Recoll/prefs/query/stemLang", String, "ALL");
     SETTING_RW(prefs.useDesktopOpen, "/Recoll/prefs/useDesktopOpen", Bool, true);
 
     SETTING_RW(prefs.keepSort, "/Recoll/prefs/keepSort", Bool, false);
@@ -664,10 +668,11 @@ string PrefsPack::stemlang()
 {
     string stemLang(qs2utf8s(prefs.queryStemLang));
     if (stemLang == "ALL") {
+        // Do not leave the literal "ALL" in place if the index has no
+        // stemming languages configured: use no stemming then.
+        stemLang.clear();
         if (theconfig)
             theconfig->getConfParam("indexstemminglanguages", stemLang);
-        else
-            stemLang = "";
     }
     return stemLang;
 }
