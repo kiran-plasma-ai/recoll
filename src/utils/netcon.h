@@ -1,6 +1,6 @@
 #ifndef _NETCON_H_
 #define _NETCON_H_
-/* Copyright (C) 2002 Jean-Francois Dockes
+/* Copyright (C) 2002-2026 Jean-Francois Dockes
  *   This program is free software; you can redistribute it and/or modify
  *   it under the terms of the GNU Lesser General Public License as published by
  *   the Free Software Foundation; either version 2.1 of the License, or
@@ -107,6 +107,7 @@ public:
 
     /// Utility function for a simplified select() interface: check one fd
     /// for reading or writing, for a specified maximum number of seconds.
+    /// @return 1 if ready, 0 for timeout, -1 for error
     static int select1(int fd, int secs, int writing = 0);
 
 protected:

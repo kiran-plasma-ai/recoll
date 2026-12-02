@@ -1,4 +1,4 @@
-/* Copyright (C) 2002 J.F. Dockes
+/* Copyright (C) 2002-2026 J.F. Dockes
  *   This program is free software; you can redistribute it and/or modify
  *   it under the terms of the GNU Lesser General Public License as published by
  *   the Free Software Foundation; either version 2.1 of the License, or
@@ -51,10 +51,12 @@
 #include <time.h>
 
 #ifdef HAVE_KQUEUE
+// The BSD event notification system
 #include <sys/types.h>
 #include <sys/event.h>
 #include <vector>
 #elif defined(HAVE_POLL)
+// The better select() replacement
 #include <poll.h>
 #include <vector>
 #endif
@@ -82,12 +84,6 @@ using namespace std;
 static const int one = 1;
 static const int zero = 0;
 
-#ifndef LOGSYSERR
-#define LOGSYSERR(who, call, spar)                                \
-    LOGERR(who << ": "  << call << "("  << spar << ") errno " <<  \
-           errno << " ("  << strerror(errno) << ")\n")
-#endif
-
 #ifndef freeZ
 #define freeZ(X) if (X) {free(X);X=nullptr;}
 #endif
@@ -103,12 +99,11 @@ int Netcon::select1(int fd, int timeo, int forwrite)
 {
     int ret;
 #ifdef HAVE_POLL
-        timeo *= 1000;
     struct pollfd pfd;
     pfd.fd = fd;
     pfd.events = forwrite ? POLLOUT : POLLIN;
     pfd.revents = 0;
-    ret = poll(&pfd, 1, timeo);
+    ret = poll(&pfd, 1, timeo * 1000);
 #else
     struct timeval tv;
     fd_set rd;
@@ -363,8 +358,8 @@ int SelectLoop::doLoop()
             }
             if (!(it->second->getselevents() &
                   (Netcon::NETCONPOLL_WRITE | Netcon::NETCONPOLL_READ))) {
-                LOGDEB0("Netcon::selectloop: fd " << it->first << " has 0x"
-                        << it->second->getselevents() << " mask, erasing\n");
+                LOGDEB0("Netcon::selectloop: fd " << it->first << " has 0x" << std::hex << 
+                        << it->second->getselevents() << std::dec << " mask, erasing\n");
                 m->polldata.erase(it);
             }
         } // fd sweep
@@ -393,8 +388,8 @@ int SelectLoop::doLoop()
         for (auto& entry : m->polldata) {
             events[nfds].fd = entry.first;
             events[nfds].revents = 0;
-            NetconP& pll = entry.second;
             events[nfds].events = 0;
+            NetconP& pll = entry.second;
             if (pll->m_wantedEvents & Netcon::NETCONPOLL_READ) {
                 events[nfds].events = POLLIN;
             }
@@ -424,6 +419,7 @@ int SelectLoop::doLoop()
             ts.tv_sec = INT_MAX / 1000;
         }
         int milliseconds = ts.tv_sec * 1000 + ts.tv_nsec / (1000*1000);
+
         // Wait for something to happen
         LOGDEB1("Netcon::selectloop: poll(), nfds = " << nfds << "\n");
         int ret = poll(&events[0], nfds, milliseconds);
@@ -442,9 +438,6 @@ int SelectLoop::doLoop()
             continue;
         }
  
-        // Only the first nfds entries were filled and poll()ed. The slots
-        // beyond that are stale leftovers from a previous, larger iteration
-        // and must not be looked at.
         for (int i = 0; i < nfds; i++) {
             struct pollfd& ev = events[i];
             if (ev.revents == 0) {
@@ -500,8 +493,8 @@ int SelectLoop::doLoop()
                 }
             }
             if (!(it->second->getselevents() & (Netcon::NETCONPOLL_WRITE|Netcon::NETCONPOLL_READ))) {
-                LOGDEB0("Netcon::selectloop: fd " << it->first << " has 0x"
-                        << it->second->getselevents() << " mask, erasing\n");
+                LOGDEB0("Netcon::selectloop: fd " << it->first << " has 0x" << std::hex <<
+                        it->second->getselevents() << std::dec << " mask, erasing\n");
                 m->polldata.erase(it);
             }
         } // fd sweep
@@ -641,8 +634,8 @@ int SelectLoop::doLoop()
             }
             if (!(it->second->m_wantedEvents &
                   (Netcon::NETCONPOLL_WRITE | Netcon::NETCONPOLL_READ))) {
-                LOGDEB0("Netcon::selectloop: fd " << it->first << " has 0x"
-                        << it->second->m_wantedEvents << " mask, erasing\n");
+                LOGDEB0("Netcon::selectloop: fd " << it->first << " has 0x" << std::hex << 
+                        << it->second->m_wantedEvents << std::dec << " mask, erasing\n");
                 m->polldata.erase(it);
             }
         } // fd sweep
@@ -730,8 +723,7 @@ int SelectLoop::remselcon(NetconP con)
     m->setselevents(con, 0);
     auto it = m->polldata.find(con->m_fd);
     if (it == m->polldata.end()) {
-        LOGDEB1("Netcon::remselcon: con not found for fd " << 
-                con->m_fd << "\n");
+        LOGDEB1("Netcon::remselcon: con not found for fd " << con->m_fd << "\n");
         return -1;
     }
     con->setloop(nullptr);
@@ -809,8 +801,7 @@ NetconData::NetconData(bool cancellable)
             LOGSYSERR("NetconData::NetconData", "pipe", "");
             m_wkfds[0] = m_wkfds[1] = -1;
         }
-        LOGDEB2("NetconData:: m_wkfds[0] " << m_wkfds[0] << " m_wkfds[1] " <<
-               m_wkfds[1] << '\n');
+        LOGDEB2("NetconData:: m_wkfds[0] " << m_wkfds[0] << " m_wkfds[1] " << m_wkfds[1] << '\n');
         for (int i = 0; i < 2; i++) {
             int flags = fcntl(m_wkfds[i], F_GETFL, 0);
             fcntl(m_wkfds[i], F_SETFL, flags | O_NONBLOCK);
@@ -832,8 +823,7 @@ NetconData::~NetconData()
 
 int NetconData::send(const char *buf, int cnt, int expedited)
 {
-    LOGDEB2("NetconData::send: fd " << m_fd << " cnt " << cnt <<
-            " expe " << expedited << "\n");
+    LOGDEB2("NetconData::send: fd " << m_fd << " cnt " << cnt << " expe " << expedited << "\n");
     int flag = 0;
     if (m_fd < 0) {
         LOGERR("NetconData::send: connection not opened\n");
@@ -1005,8 +995,7 @@ int NetconData::doreceive(char *buf, int cnt, int timeo)
 static const int defbufsize = 200;
 int NetconData::getline(char *buf, int cnt, int timeo)
 {
-    LOGDEB2("NetconData::getline: cnt " << cnt << ", timeo " << 
-            timeo << "\n");
+    LOGDEB2("NetconData::getline: cnt " << cnt << ", timeo " << timeo << "\n");
     if (nullptr == m_buf) {
         if ((m_buf = (char *)malloc(defbufsize)) == nullptr) {
             LOGSYSERR("NetconData::getline: Out of mem", "malloc", "");
@@ -1063,10 +1052,9 @@ int NetconData::getline(char *buf, int cnt, int timeo)
     }
 }
 
-// Called when selectloop detects that data can be read or written on
-// the connection. The user callback would normally have been set
-// up. If it is, call it and return. Else, perform housecleaning: read
-// and discard.
+// Called when selectloop detects that data can be read or written on the connection. The user
+// callback would normally have been set up. If it is, call it and return. Else, perform
+// housecleaning: read and discard.
 int NetconData::cando(Netcon::Event reason)
 {
     LOGDEB2("NetconData::cando\n");
@@ -1463,8 +1451,8 @@ NetconServLis::accept(int timeo)
     // Retrieve peer's host name. Errors are non fatal
     if (m_serv.empty() || m_serv[0] != '/') {
         struct hostent *hp;
-        if ((hp = gethostbyaddr((char *) & (who.sin_addr),
-                                sizeof(struct in_addr), AF_INET)) == nullptr) {
+        if ((hp = gethostbyaddr(
+                 (char *)&(who.sin_addr), sizeof(struct in_addr), AF_INET)) == nullptr) {
             LOGERR("NetconServLis::accept: gethostbyaddr failed for addr 0x" <<
                    who.sin_addr.s_addr << "\n");
             con->setpeer(inet_ntoa(who.sin_addr));
@@ -1476,12 +1464,10 @@ NetconServLis::accept(int timeo)
     }
 
     LOGDEB2("NetconServLis::accept: setting keepalive\n");
-    if (setsockopt(newfd, SOL_SOCKET, SO_KEEPALIVE,
-                   (char *)&one, sizeof(one)) < 0) {
+    if (setsockopt(newfd, SOL_SOCKET, SO_KEEPALIVE, (char *)&one, sizeof(one)) < 0) {
         LOGSYSERR("NetconServLis::accept", "setsockopt", "KEEPALIVE");
     }
-    LOGDEB2("NetconServLis::accept: got connect from " << con->getpeer() << 
-            "\n");
+    LOGDEB2("NetconServLis::accept: got connect from " << con->getpeer() << "\n");
 
 out:
     if (nullptr == con && newfd >= 0) {
@@ -1522,8 +1508,7 @@ NetconServLis::checkperms(void *cl, int)
             return (0);
         }
     }
-    LOGERR("NetconServLis::checkperm: connection from bad address 0x" <<
-           ip_addr << "\n");
+    LOGERR("NetconServLis::checkperm: connection from bad address 0x" << ip_addr << "\n");
     return -1;
 }
 #endif /* NETCON_ACCESSCONTROL */

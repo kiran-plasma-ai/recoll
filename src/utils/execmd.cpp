@@ -1,4 +1,4 @@
-/* Copyright (C) 2004-2018 J.F.Dockes
+/* Copyright (C) 2004-2026 J.F.Dockes
  *   This program is free software; you can redistribute it and/or modify
  *   it under the terms of the GNU Lesser General Public License as published by
  *   the Free Software Foundation; either version 2.1 of the License, or
@@ -683,16 +683,14 @@ int ExecCmd::startExec(const string& cmd, const vector<string>& args,
     if (has_input) {
         close(m->m_pipein[0]);
         m->m_pipein[0] = -1;
-        NetconCli *iclicon = new NetconCli();
-        iclicon->setconn(m->m_pipein[1]);
-        m->m_tocmd = std::shared_ptr<NetconCli>(iclicon);
+        m->m_tocmd = std::make_shared<NetconCli>();
+        m->m_tocmd->setconn(m->m_pipein[1]);
     }
     if (has_output) {
         close(m->m_pipeout[1]);
         m->m_pipeout[1] = -1;
-        NetconCli *oclicon = new NetconCli();
-        oclicon->setconn(m->m_pipeout[0]);
-        m->m_fromcmd = std::shared_ptr<NetconCli>(oclicon);
+        m->m_fromcmd = std::make_shared<NetconCli>();
+        m->m_fromcmd->setconn(m->m_pipeout[0]);
     }
 
     /* Don't want to undo what we just did ! */
@@ -721,8 +719,7 @@ public:
         LOGDEB1("ExecWriter: input m_cnt " << m_cnt << " input length " <<
                 m_input->length() << "\n");
         if (m_cnt >= m_input->length()) {
-            // Fd ready for more but we got none. Try to get data, else
-            // shutdown;
+            // Fd ready for more but we got none. Try to get data, else shutdown;
             if (!m_provide) {
                 shutdown();
                 return 0;
@@ -738,8 +735,7 @@ public:
             LOGDEB2("ExecWriter: provide m_cnt " << m_cnt <<
                     " input length " << m_input->length() << "\n");
         }
-        int ret = con->send(m_input->c_str() + m_cnt,
-                            m_input->length() - m_cnt);
+        int ret = con->send(m_input->c_str() + m_cnt, m_input->length() - m_cnt);
         LOGDEB2("ExecWriter: wrote " << (ret) << " to command\n");
         if (ret <= 0) {
             LOGERR("ExecWriter: data: can't write\n");
@@ -802,8 +798,7 @@ int ExecCmd::doexec(const string& cmd, const vector<string>& args,
                 LOGERR("ExecCmd::doexec: no connection from command\n");
                 return -1;
             }
-            oclicon->setcallback(std::shared_ptr<NetconWorker>
-                                 (new ExecReader(output, m->m_advise)));
+            oclicon->setcallback(std::make_shared<ExecReader>(output, m->m_advise));
             myloop.addselcon(m->m_fromcmd, Netcon::NETCONPOLL_READ);
             // Give up ownership
             m->m_fromcmd.reset();
@@ -815,8 +810,7 @@ int ExecCmd::doexec(const string& cmd, const vector<string>& args,
                 LOGERR("ExecCmd::doexec: no connection from command\n");
                 return -1;
             }
-            iclicon->setcallback(std::shared_ptr<NetconWorker>
-                                 (new ExecWriter(input, m->m_provide, m)));
+            iclicon->setcallback(std::make_shared<ExecWriter>(input, m->m_provide, m));
             myloop.addselcon(m->m_tocmd, Netcon::NETCONPOLL_WRITE);
             // Give up ownership
             m->m_tocmd.reset();
