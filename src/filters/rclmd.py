@@ -145,25 +145,33 @@ class MDhandler(RclBaseHandler):
         if not _have_yaml:
             self.outputmimetype = "text/plain"
             return open(filename, "rb").read()
-        
-        basename = os.path.splitext(os.path.basename(filename))[0].decode("utf-8")
-
-        # Regular expression to match a date followed by a space and then the rest of the title
-        pattern = r"^\d{4}-\d{2}-\d{2}\s+(.*)"
-
-        # Search for the pattern in the filename
-        match = re.search(pattern, basename)
-
-        # Extract the title if the pattern matches
-        if match:
-            title = match.group(1)
-        else:
-            title = basename
-
         # self.em.log(f"Filename: {filename.decode('utf-8')}")
         # Read the file content
         with open(filename, "rb") as file:
             content = file.read()
+
+        # self.em.log(f"Content:\n{content}")
+        # Convert content to string (assuming UTF-8 encoding)
+        text_content = content.decode("utf-8", "replace")
+
+        # Parse the front matter and get the body content
+        frontmatter, body_content = self.parse_md_file(text_content)
+
+        # Title: prefer the front matter title, fall back to a date-prefixed
+        # filename, then to the bare filename.
+        title = None
+        if isinstance(frontmatter, dict):
+            raw_title = frontmatter.get("title")
+            if raw_title is not None:
+                title = str(raw_title).strip() or None
+        if title is None:
+            basename = os.path.splitext(os.path.basename(filename))[0].decode(
+                "utf-8"
+            )
+            # Match a date followed by a space and then the rest of the title
+            pattern = r"^\d{4}-\d{2}-\d{2}\s+(.*)"
+            match = re.search(pattern, basename)
+            title = match.group(1) if match else basename
 
         # Start generating the HTML output
         output = _htmlprefix
@@ -174,12 +182,20 @@ class MDhandler(RclBaseHandler):
             + b'">\n'
         )
 
-        # self.em.log(f"Content:\n{content}")
-        # Convert content to string (assuming UTF-8 encoding)
-        text_content = content.decode("utf-8", "replace")
-
-        # Parse the front matter and get the body content
-        frontmatter, body_content = self.parse_md_file(text_content)
+        # The front matter description is metadata too: emit it so that
+        # description-only terms are searchable (fields maps it to abstract).
+        if isinstance(frontmatter, dict):
+            raw_desc = frontmatter.get("description")
+            if raw_desc is not None:
+                description = str(raw_desc).strip()
+                if description:
+                    output += (
+                        b'<meta name="description" content="'
+                        + rclexecm.htmlescape(
+                            rclexecm.makebytes(description)
+                        )
+                        + b'">\n'
+                    )
 
         # We start with empty variables and try to fill them in using data from the frontmatter
         created = None
