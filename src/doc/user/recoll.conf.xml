@@ -812,8 +812,11 @@ the thing.
 <varlistentry id="RCL.CONFIG.RECOLLCONF.ASPELLLANGUAGE">
 <term><varname>aspellLanguage</varname></term>
 <listitem><para>Language definitions to use when creating the aspell dictionary. The value must match a set of aspell language definition files. You can type "aspell dicts"
-to see a list The default if this is not set is to use the NLS environment to guess the value. The
-values are the 2-letter language codes (e.g. "en", "fr"...)
+to see a list. The default if this is not set is the first entry in
+<varname>indexstemminglanguages</varname>, which is a better indication of the document language than
+the desktop locale, then the NLS environment. The Xapian stemmer names are mapped to their
+2-letter codes (e.g. "hungarian" to "hu"). Explicit values are the 2-letter language codes
+(e.g. "en", "fr"...).
 </para></listitem></varlistentry>
 <varlistentry id="RCL.CONFIG.RECOLLCONF.ASPELLADDCREATEPARAM">
 <term><varname>aspellAddCreateParam</varname></term>

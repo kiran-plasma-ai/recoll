@@ -58,14 +58,76 @@ Aspell::~Aspell()
     deleteZ(m_data);
 }
 
+// Xapian stemmer names are mostly language names, but aspell wants an
+// ISO 639 code for creating dictionaries. Aliases like "hungarian" work
+// for lookups but not for dictionary creation, so map the names Xapian
+// documents to their codes. Non-language stemmer names either map to
+// the language they stem or are skipped.
+static bool aspellLanguageForStemLang(const string& lang, string& code)
+{
+    struct LangCode {
+        const char *name;
+        const char *code;
+    };
+    static const LangCode langcodes[] = {
+        {"arabic", "ar"}, {"armenian", "hy"}, {"basque", "eu"},
+        {"catalan", "ca"}, {"czech", "cs"}, {"danish", "da"},
+        {"dutch", "nl"}, {"english", "en"}, {"esperanto", "eo"},
+        {"estonian", "et"}, {"finnish", "fi"}, {"french", "fr"},
+        {"german", "de"}, {"greek", "el"}, {"hindi", "hi"},
+        {"hungarian", "hu"}, {"indonesian", "id"}, {"irish", "ga"},
+        {"italian", "it"}, {"lithuanian", "lt"}, {"nepali", "ne"},
+        {"norwegian", "nb"}, {"persian", "fa"}, {"polish", "pl"},
+        {"portuguese", "pt"}, {"romanian", "ro"}, {"russian", "ru"},
+        {"serbian", "sr"}, {"sesotho", "st"}, {"spanish", "es"},
+        {"swedish", "sv"}, {"tamil", "ta"}, {"turkish", "tr"},
+        {"yiddish", "yi"},
+        // English algorithm names used by Xapian.
+        {"porter", "en"}, {"lovins", "en"}, {"earlyenglish", "en"},
+        {"earlymodernenglish", "en"},
+        // Dutch algorithm names.
+        {"dutch_porter", "nl"}, {"kraaij_pohlmann", "nl"},
+        // Variants.
+        {"german2", "de"},
+        {nullptr, nullptr}
+    };
+    if (lang.empty() || !lang.compare("none"))
+        return false;
+    if (lang.size() == 2) {
+        code = lang;
+        return true;
+    }
+    for (int i = 0; langcodes[i].name; i++) {
+        if (!lang.compare(langcodes[i].name)) {
+            code = langcodes[i].code;
+            return true;
+        }
+    }
+    return false;
+}
+
 bool Aspell::init(string &reason)
 {
     deleteZ(m_data);
 
-    // Language: we get this from the configuration, else from the NLS
-    // environment. The aspell language names used for selecting language 
-    // definition files (used to create dictionaries) are like en, fr
+    // Language: explicit configuration first, then the primary language
+    // used for stemming, then the NLS environment. The stemming language
+    // describes the documents, while the NLS locale often describes the
+    // desktop. The aspell language names used for selecting language
+    // definition files (used to create dictionaries) are like en, fr.
     if (!m_config->getConfParam("aspellLanguage", m_lang) || m_lang.empty()) {
+        string slangs;
+        if (m_config->getConfParam("indexstemminglanguages", slangs)) {
+            vector<string> langs;
+            stringToStrings(slangs, langs);
+            for (const auto& slang : langs) {
+                if (aspellLanguageForStemLang(slang, m_lang)) {
+                    break;
+                }
+            }
+        }
+    }
+    if (m_lang.empty()) {
         string lang = "en";
         const char *cp;
         if ((cp = getenv("LC_ALL")))
